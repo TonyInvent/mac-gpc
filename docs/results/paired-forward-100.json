@@ -1,0 +1,14 @@
+{
+  "n": 32,
+  "mean_pre_mps": 0.34984755516052246,
+  "actually_still": 1,
+  "avg_hold_dx_m": -0.5803175568580627,
+  "avg_cued_dx_m": 1.357466459274292,
+  "mean_cue_effect_m": 1.93778395652771,
+  "hold_over_half_no_fall": 1,
+  "cue_over_half_no_fall": 26,
+  "hold_fallen": 0,
+  "cue_fallen": 1,
+  "actually_still_hold_success": 1,
+  "actually_still_cue_success": 1
+}

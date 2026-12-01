@@ -1,0 +1,6 @@
+# CPython 3.12 on Apple silicon. Torch supplies the upstream parity reference.
+mlx==0.32.4
+mujoco==4.0.1
+numpy==2.5.5
+torch==2.8.0
+dollhouse-robots @ git+https://github.com/DollhouseRobotics/robots@62aebbf1bb3f8b2518aceef45ed39e8b475744cb
