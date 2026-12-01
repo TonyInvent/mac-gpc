@@ -1,5 +1,7 @@
 # Agent guidance
 
+Write README files, source-code comments, and docstrings in English.
+
 ## Specification and scope
 
 Read [the specification](docs/spec.md) before changing training behavior.
