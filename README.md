@@ -26,7 +26,7 @@ Both exported policies receive the same 14-second joystick sequence. The stick s
 | Forward | 0.8 | 0.654 | 0.733 | 0.607 |
 | Right | 0.6 | 0.255 | 0.625 | 0.770 |
 
-The overnight run resumed from iteration 100 and reached iteration 778 in the 12-hour training window. In separate forward, backward, left, and right trials, all 16 runs per direction moved more than half a metre in the commanded direction without a fall. [Checkpoint and trial measurements](docs/results/joystick-778.json) · [Earlier iteration-100 evaluation and RTX 5090 comparison (Chinese)](docs/results/joystick.md)
+The overnight run resumed from iteration 100 and reached iteration 778 in the 12-hour training window. In separate forward, backward, left, and right trials, all 16 runs per direction moved more than half a metre in the commanded direction without a fall. [Checkpoint and trial measurements](docs/results/joystick-778.json) · [Earlier iteration-100 evaluation and RTX 5090 comparison](docs/results/joystick.md)
 
 ## Training time on an M4 Pro
 
@@ -54,7 +54,7 @@ export PYTHONPATH=src OMP_NUM_THREADS=4 VECLIB_MAXIMUM_THREADS=4
 .venv/bin/python -m super_gpc.scripts.train_joystick --help
 ```
 
-For a full run, obtain the pinned BONES-SEED source data, prepare the original and T-pose-trimmed motion sets, and pass each stage's checkpoint to the next. If you already have a compatible native Stage 2 checkpoint, you can start with joystick training. The repository includes source code, training configurations, evaluation results, and replay media. The training commands generate the model weights. [Mac training guide (Chinese)](docs/apple-silicon.md) · [Mac configurations](configs/apple) · [Algorithm specification](docs/spec.md) · [Upstream CUDA instructions](docs/upstream-readme.md)
+For a full run, obtain the pinned BONES-SEED source data, prepare the original and T-pose-trimmed motion sets, and pass each stage's checkpoint to the next. If you already have a compatible native Stage 2 checkpoint, you can start with joystick training. The repository includes source code, training configurations, evaluation results, and replay media. The training commands generate the model weights. [Mac training guide](docs/apple-silicon.md) · [Mac configurations](configs/apple) · [Algorithm specification](docs/spec.md) · [Upstream CUDA instructions](docs/upstream-readme.md)
 
 ## Credits and licensing
 

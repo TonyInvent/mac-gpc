@@ -1,8 +1,8 @@
-# 在 Apple Silicon 上训练 G1
+# Train the G1 on Apple Silicon
 
-以下命令从仓库根目录运行。参考机器是 M4 Pro、48 GB 统一内存，使用 Python 3.12。训练后端在 CPU 上运行原生 MuJoCo，MLX 调用 Metal，PyTorch 使用 CPU 张量，所以命令中出现 `--device cpu` 是预期行为。训练时物理模型剔除显示网格，导出和回放保留完整 G1 外观。
+Run the commands from the repository root. The reference system is an M4 Pro MacBook Pro with 48 GB of unified memory and Python 3.12. Native MuJoCo runs on the CPU, MLX uses Metal, and PyTorch uses CPU tensors. This is why the training commands specify `--device cpu`. The training physics model omits visual meshes. Exports and replays retain the full G1 appearance.
 
-## 安装训练环境
+## Set up the training environment
 
 ```sh
 uv venv --python 3.12 .venv
@@ -10,11 +10,11 @@ uv pip install --python .venv/bin/python -r requirements-apple-train.txt
 export PYTHONPATH=src OMP_NUM_THREADS=4 VECLIB_MAXIMUM_THREADS=4
 ```
 
-实际训练使用 MLX 0.32.4、MuJoCo 3.16.0、PyTorch 2.15.0。固定的 MJLab 与机器人资产版本在依赖文件里。另一个 `requirements-apple.txt` 用于早期独立推理对照。[训练依赖](../requirements-apple-train.txt)
+The reference runs used MLX 0.32.4, MuJoCo 3.16.0, and PyTorch 2.15.0. The training requirements pin the MJLab and robot asset versions. The separate `requirements-apple.txt` file supports the earlier standalone inference comparison. [Training requirements](../requirements-apple-train.txt)
 
-## 准备原始动作和两套动作库
+## Prepare the source data and the two motion datasets
 
-训练使用 Dollhouse 公布的 BONES 逐片清单。在 BONES-SEED 的固定修订中取得 `g1.tar.gz` 和 `metadata/seed_metadata_v004.csv`，按原名放到 `data/bones-source/` 下，保留 `metadata/` 这一层目录。压缩包约 23.5 GB，还需要空间存放转换后的两份动作库、训练状态和导出模型。下面的 `source.json` 提供数据来源和两份原始文件的预期 SHA-256，转换程序会校验。[BONES-SEED 固定版本与许可](https://huggingface.co/datasets/bones-studio/seed/tree/2f59b2077b9da34dd4e43618e705c7cb962c9a66) · [官方 G1 动作清单](https://huggingface.co/dollhouserobotics/G1-25-DOF-GPC/tree/d9f7558fb06ac63d2b8997e03f99003218d926e4/data)
+Training uses the BONES clips listed in the manifest published by Dollhouse. Download `g1.tar.gz` and `metadata/seed_metadata_v004.csv` from the pinned BONES-SEED revision. Place them under `data/bones-source/`, keeping their names and the `metadata/` subdirectory. The archive is about 23.5 GB. Allow additional space for both converted datasets, training state, and exported models. The conversion script checks both source files against the SHA-256 hashes in `source.json`, which also records their provenance. [Pinned BONES-SEED release and license](https://huggingface.co/datasets/bones-studio/seed/tree/2f59b2077b9da34dd4e43618e705c7cb962c9a66) · [Official G1 motion manifest](https://huggingface.co/dollhouserobotics/G1-25-DOF-GPC/tree/d9f7558fb06ac63d2b8997e03f99003218d926e4/data)
 
 ```sh
 mkdir -p data/bones-source data/manifests
@@ -29,11 +29,11 @@ curl -fL https://raw.githubusercontent.com/DollhouseRobotics/bones-seed-tpose-tr
   --tpose-trims data/manifests/trims.csv --output data/g1-stage2
 ```
 
-两个输出目录应为新目录。Stage 1 使用原始片头的 24,373 段动作（55.60 小时）。Stage 2 保留相同片段，从其中 207 段裁掉作者标注的 T-pose 片头，得到 55.52 小时。这里依据公开 G1 CSV 重建轨迹；作者自采的 94 段起身和私有重定向轨迹不在这份公开数据中。
+Use a new output directory for each dataset. Stage 1 uses 24,373 clips with their original lead-ins (55.60 hours). Stage 2 uses the same clips after trimming the annotated T-pose lead-ins from 207 of them (55.52 hours). The converter reconstructs trajectories from the public G1 CSV files. The public dataset excludes the authors’ 94 in-house get-up clips and their privately retargeted trajectories.
 
-## 运行三个阶段
+## Run the three training stages
 
-以下三个 JSON 是实际运行采用的完整配置。首次执行时，将它们复制到各自的新运行目录。后续续训沿用原目录的 `config.json` 和 `resume.pt`。`--iterations` 是目标总轮数。目录名和检查点文件名在三个命令中应保持一致。
+The three JSON files below contain the full configurations used for the reference runs. Before the first run, copy each file to its new run directory. To resume, reuse that directory with its existing `config.json` and `resume.pt`. The `--iterations` argument sets the total target iteration count, including completed iterations. Keep run paths and checkpoint filenames consistent across commands.
 
 ```sh
 mkdir -p runs/stage1 runs/stage2 runs/joystick
@@ -52,14 +52,14 @@ cp configs/apple/joystick.json runs/joystick/config.json
   --prior runs/stage2/checkpoints/policy_0002000.pt --run-dir runs/joystick --iterations 100
 ```
 
-摇杆配置显式设定 `idle_gaze=false`。四个输入为机器人局部坐标系中的二维目标速度和二维朝向向量。冻结的 Stage 2 先验与 Stage 1 解码器共同执行策略，PPO 更新 CoLA 适配器和 critic。每轮采集 4,096 × 16 条转移，在 2,048 的小批量上优化两遍。
+The joystick configuration sets `idle_gaze=false`. Its four command inputs encode two planar velocity components and a two-component heading vector in the robot’s local frame. The policy uses the frozen Stage 2 prior and Stage 1 decoder. PPO updates the CoLA adapters and the critic. Each iteration collects 16 transitions from each of 4,096 environments and runs two optimization epochs with minibatches of 2,048.
 
-本次测量前，摇杆训练先在第 2 轮保存并恢复，再跑到第 100 轮。若要复现这个边界，先将第三条训练命令的目标设为 2，完成后原目录运行到 100。Mac 使用 FP32 MLX；官方第 100 轮还使用了其第 32,000 轮 Stage 2 先验。这些差异会影响学习曲线。
+For the iteration-100 comparison, the Mac run saved a checkpoint at iteration 2 and then resumed. To reproduce that sequence, set the joystick command’s initial target to 2, then rerun it in the same directory with a target of 100. The Mac run used FP32 in MLX and the Stage 2 prior from iteration 2,000. The authors’ iteration-100 joystick checkpoint used their iteration-32,000 prior. These differences can affect the learning curves.
 
-## 查看自己的训练结果
+## Inspect a training run
 
 ```sh
 .venv/bin/miniverse serve runs --port 8194
 ```
 
-用浏览器打开本机 8194 端口，选择 `joystick` 和对应检查点，启动仿真后操作摇杆。运行目录中的 `metrics.jsonl` 记录采样与更新，`checkpoints.json` 记录 ONNX 校验以及每个摇杆指令段的实际速度，`exports/` 保存控制器和模型。仓库首页的回放使用相同的 700 步导出校验脚本。[第 100 轮评估](results/joystick.md)
+Open `http://127.0.0.1:8194` in a browser, select the `joystick` run and a checkpoint, start the simulation, and use the joystick controls. In the run directory, `metrics.jsonl` records rollout and optimization metrics, `checkpoints.json` records ONNX validation results and measured velocities for each command segment, and `exports/` contains the controller and models. The replay on the repository homepage uses the same 700-step export validation script. [Iteration-100 evaluation](results/joystick.md)
