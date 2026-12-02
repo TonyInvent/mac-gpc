@@ -58,4 +58,4 @@ For a full run, obtain the pinned BONES-SEED source data, prepare the original a
 
 ## Credits and licensing
 
-mac-gpc uses the GNU AGPL v3 license. The original Super-GPC code comes from Dollhouse Robotics commit `22b9a9d` and retains its Apache License 2.0. G1 assets are loaded through a pinned version of `dollhouse-robots`. Robot assets and motion data are subject to their publishers' terms. [Repository license](LICENSE) · [Upstream license](LICENSES/Apache-2.0.txt) · [Attribution and changes (Chinese)](NOTICE.md)
+mac-gpc uses the GNU AGPL v3 license. The original Super-GPC code comes from Dollhouse Robotics commit `22b9a9d` and retains its Apache License 2.0. G1 assets are loaded through a pinned version of `dollhouse-robots`. Robot assets and motion data are subject to their publishers' terms. [Repository license](LICENSE) · [Upstream license](LICENSES/Apache-2.0.txt) · [Attribution and changes](NOTICE.md)

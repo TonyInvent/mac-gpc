@@ -1,5 +1,5 @@
-# 来源与改动
+# Attribution and changes
 
-mac-gpc 基于 Dollhouse Robotics 的 Super-GPC，保留上游 Git 历史。原始代码、算法规格与原版项目预览沿用上游 Apache License 2.0。项目根目录保留 TonyInvent/mac-gpc 创建时选用的 GNU AGPL v3。[上游修订](https://github.com/DollhouseRobotics/super-gpc/commit/22b9a9d) · [上游许可证](LICENSES/Apache-2.0.txt) · [仓库许可证](LICENSE)
+mac-gpc is based on Super-GPC by Dollhouse Robotics and preserves the upstream Git history. The original code, algorithm specification, and upstream project preview retain their Apache License 2.0. The repository root contains the GNU Affero General Public License v3 selected when TonyInvent/mac-gpc was created. [Upstream revision](https://github.com/DollhouseRobotics/super-gpc/commit/22b9a9d) · [Upstream license](LICENSES/Apache-2.0.txt) · [Repository license](LICENSE)
 
-Mac 版增加了原生 MuJoCo 环境、MLX 计算、BONES-SEED 数据准备、三阶段 Apple 入口和基础四维摇杆任务，并调整了 G1 资产加载、训练和导出的相关路径。新增的并排视频来自本项目 G1 仿真。MacMimic 是 Mac 工程路线的参考；训练算法与 G1 任务源自 Super-GPC。[MacMimic](https://github.com/TonyInvent/MacMimic) · [G1 资产](https://github.com/DollhouseRobotics/robots)
+The Mac port adds native MuJoCo environments, MLX computation, BONES-SEED data preparation, training entry points for all three stages on Apple Silicon, and a basic four-input joystick task. It also adapts G1 asset loading, training, and export for the Mac. The side-by-side videos show this project's simulated G1. MacMimic informed the Mac implementation. The training algorithms and G1 task come from Super-GPC. [MacMimic](https://github.com/TonyInvent/MacMimic) · [G1 assets](https://github.com/DollhouseRobotics/robots)
