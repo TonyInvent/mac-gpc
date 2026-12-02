@@ -1,12 +1,12 @@
 # mac-gpc
 
-Train a Super-GPC controller for the Dollhouse G1 on an Apple Silicon Mac. All three stages ran on a **MacBook Pro with an M4 Pro and 48 GB of unified memory**. The controller can start walking on command in MuJoCo. It still drifts when the joystick is centered.
+Train a Super-GPC controller for the Dollhouse G1 on an Apple Silicon Mac. All three stages ran on a **MacBook Pro with an M4 Pro and 48 GB of unified memory**. In MuJoCo, the G1 settles with the joystick centered and starts walking when commanded.
 
 The training algorithms come from Super-GPC. The Mac backend follows MacMimic's approach. Native MuJoCo runs the physics on the CPU, MLX runs dense layers on Metal, and PyTorch manages model weights, optimizer state, and checkpoints. The results below are for the simulated G1. OpenSprite is the planned next robot. [Super-GPC](https://github.com/DollhouseRobotics/super-gpc) · [Authors' technical article](https://www.dollhouserobots.com/posts/super-gpc) · [MacMimic](https://github.com/TonyInvent/MacMimic)
 
-[![G1 joystick replay comparing PPO iteration 2 on the left with iteration 100 on the right](docs/assets/g1-joystick-m4-pro.webp)](docs/assets/g1-joystick-m4-pro.mp4)
+[![G1 joystick replay comparing PPO iteration 100 on the left with iteration 778 on the right](docs/assets/joystick-100-vs-778.webp)](docs/assets/joystick-100-vs-778.mp4)
 
-Both exported policies receive the same 14-second joystick sequence. The stick stays centered for 6 seconds, commands forward motion for 3 seconds and rightward motion for 3 seconds, then requests a stop and a turn. Click the preview for the full video.
+Both exported policies receive the same 14-second joystick sequence. The stick stays centered for 6 seconds, commands forward motion for 3 seconds and rightward motion for 3 seconds, then requests a stop and a turn. [Watch the full replay](docs/assets/joystick-100-vs-778.mp4).
 
 ## Training results
 
@@ -14,11 +14,19 @@ Both exported policies receive the same 14-second joystick sequence. The stick s
 |---|---|---|
 | 1. Skill quantization | A reference-motion encoder, finite scalar quantizer (FSQ), and joint-action decoder trained with a learned world model | Iteration 4,327. 4,096 physics environments, 2,048 windows per world-model update, and 4,096 imagined trajectories per iteration |
 | 2. Motion prior | An autoregressive model that predicts motion tokens from closed-loop rollouts of the frozen tracker | Iteration 2,000 after trimming leading T-poses. 1,024 environments × 64 steps per iteration, for 131,072,000 transitions |
-| 3. Joystick CoLA | Command-conditioned adapters and a critic trained with PPO, with the prior and decoder frozen | Iteration 100. Four command inputs for planar velocity and heading, 4,096 environments × 16 steps, PPO minibatches of 2,048, and 6,553,600 transitions |
+| 3. Joystick CoLA | Command-conditioned adapters and a critic trained with PPO, with the prior and decoder frozen | Iteration 778. Four command inputs for planar velocity and heading, 4,096 environments × 16 steps, PPO minibatches of 2,048, and 50,987,008 cumulative transitions |
 
-**Starting from rest.** From 18 matched, verified standing states, the iteration-100 policy moved forward more than 0.5 m within 3 seconds in **13 of 18** trials with a forward command and **1 of 18** with the stick centered. Both groups stayed upright.
+**Starting from rest.** After six seconds with the stick centered, the iteration-778 policy settled below 0.1 m/s in 31 of 32 trials. Each of those 31 states was replayed twice. With a forward command, all 31 moved forward more than half a metre in three seconds. With the stick centered, none crossed that distance. Both groups stayed upright.
 
-**Speed tracking.** In the replay above, the iteration-100 policy reached 0.65 m/s forward against a 0.8 m/s command and 0.26 m/s rightward against a 0.6 m/s command. With the stick centered, it drifted at about 0.36 m/s. These speeds are measured over the second half of each command segment. Resuming from iteration 2 and training through iteration 100 took 102.5 minutes, with a sampled peak process RSS of 14.79 GiB. [Evaluation protocol and RTX 5090 comparison (Chinese)](docs/results/joystick.md)
+**Speed tracking.** The table shows mean body-frame speeds over the second half of each command segment in the same scripted replay. Iteration 778 had the least drift of these three checkpoints. Iteration 600 tracked both commanded speeds more closely.
+
+| Command | Target (m/s) | Iteration 100 | Iteration 600 | Iteration 778 |
+|---|---:|---:|---:|---:|
+| Centered | 0.0 | 0.356 | 0.034 | 0.006 |
+| Forward | 0.8 | 0.654 | 0.733 | 0.607 |
+| Right | 0.6 | 0.255 | 0.625 | 0.770 |
+
+The overnight run resumed from iteration 100 and reached iteration 778 in the 12-hour training window. In separate forward, backward, left, and right trials, all 16 runs per direction moved more than half a metre in the commanded direction without a fall. [Checkpoint and trial measurements](docs/results/joystick-778.json) · [Earlier iteration-100 evaluation and RTX 5090 comparison (Chinese)](docs/results/joystick.md)
 
 ## Getting started on a Mac
 
