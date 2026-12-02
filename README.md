@@ -28,6 +28,21 @@ Both exported policies receive the same 14-second joystick sequence. The stick s
 
 The overnight run resumed from iteration 100 and reached iteration 778 in the 12-hour training window. In separate forward, backward, left, and right trials, all 16 runs per direction moved more than half a metre in the commanded direction without a fall. [Checkpoint and trial measurements](docs/results/joystick-778.json) · [Earlier iteration-100 evaluation and RTX 5090 comparison (Chinese)](docs/results/joystick.md)
 
+## Training time on an M4 Pro
+
+With the motion data prepared, training the simulated G1 joystick controller from scratch took about **70 hours** on one M4 Pro MacBook Pro with 48 GB of unified memory. Each stage used the preceding stage's checkpoint.
+
+| Stage | Training milestone | Approximate time |
+|---|---|---:|
+| 1. Skill quantization | Train the tracker on 24,373 motion clips through iteration 4,327 | 23.6 hours |
+| 2. Motion prior | Train on the same corpus with leading T-poses trimmed, through iteration 2,000 | 32.4 hours |
+| 3. Joystick CoLA | Train the joystick controller through iteration 778 with 4,096 environments | 13.8 hours |
+| **Total** | **From scratch to the G1 controller in the replay above** | **69.8 hours** |
+
+These estimates use timestamps from the three training runs and include routine evaluation and checkpoint saves. They exclude long pauses between sessions, environment setup, data preparation, and earlier tuning runs. For a first reproduction on a similar Mac, allow **3–4 days** for setup, training, and replay checks.
+
+The 21-hour Stage 2 allocation covered the continuation from iteration 719. The 12-hour Stage 3 run started at iteration 100. Both rows include the time to reach those starting checkpoints. For an earlier joystick check, Stage 3 reached iteration 100 about 1 hour 45 minutes into that stage, or roughly 58 hours from the start of Stage 1. At that point the G1 responded to commands but still drifted with the stick centered.
+
 ## Getting started on a Mac
 
 Use Python 3.12 and uv on Apple Silicon. Run these commands from the repository root.
