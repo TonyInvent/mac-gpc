@@ -2,13 +2,29 @@
 
 Train a Super-GPC controller for the Dollhouse G1 on an Apple Silicon Mac. All three stages ran on a **MacBook Pro with an M4 Pro and 48 GB of unified memory**. In MuJoCo, the G1 settles with the joystick centered and starts walking when commanded.
 
-The training algorithms come from Super-GPC. The Mac backend follows MacMimic's approach. Native MuJoCo runs the physics on the CPU, MLX runs dense layers on Metal, and PyTorch manages model weights, optimizer state, and checkpoints. The results below are for the simulated G1. OpenSprite is the planned next robot. [Super-GPC](https://github.com/DollhouseRobotics/super-gpc) · [Authors' technical article](https://www.dollhouserobots.com/posts/super-gpc) · [MacMimic](https://github.com/TonyInvent/MacMimic)
+The training algorithms come from Super-GPC. The Mac backend follows MacMimic's approach. Native MuJoCo runs the physics on the CPU, MLX runs dense layers on Metal, and PyTorch manages model weights, optimizer state, and checkpoints. The same three-stage pipeline has also been trained and evaluated in MuJoCo on OpenSprite v5. [Super-GPC](https://github.com/DollhouseRobotics/super-gpc) · [Authors' technical article](https://www.dollhouserobots.com/posts/super-gpc) · [MacMimic](https://github.com/TonyInvent/MacMimic)
+
+## OpenSprite joystick demo
+
+[![OpenSprite in MuJoCo following the same joystick commands at Stage 3 iterations 600 (left) and 639 (right)](docs/assets/opensprite-joystick-600-vs-639.webp)](docs/assets/opensprite-joystick-600-vs-639.mp4)
+
+The two policies start from the same standing pose. At 6 seconds the joystick commands **0.80 m/s forward**. At 9 seconds it switches to **0.60 m/s right**. At 12 seconds it requests a stop and a 1.50 rad change in heading. [Watch the full 14-second replay (MP4)](docs/assets/opensprite-joystick-600-vs-639.mp4).
+
+Stage 3 used the OpenSprite Stage 2 prior from iteration 1,000 and ran with 4,096 MuJoCo environments on the M4 Pro. The 12-hour session ended at iteration 639. Iteration 600 tracked both speeds more closely in this replay and drifted less during the rightward command. Speeds are measured in the robot’s frame and averaged over the second half of each command.
+
+| Measured speed (m/s) | Target | Iteration 600 | Iteration 639 |
+|---|---:|---:|---:|
+| Forward during the forward command | 0.80 | 0.85 | 0.98 |
+| Right during the rightward command | 0.60 | 0.53 | 0.48 |
+| Forward drift during the rightward command | 0.00 | 0.13 | 0.22 |
+
+## Dollhouse G1 joystick demo
 
 [![G1 joystick replay comparing PPO iteration 100 on the left with iteration 778 on the right](docs/assets/joystick-100-vs-778.webp)](docs/assets/joystick-100-vs-778.mp4)
 
 Both exported policies receive the same 14-second joystick sequence. The stick stays centered for 6 seconds, commands forward motion for 3 seconds and rightward motion for 3 seconds, then requests a stop and a turn. [Watch the full replay](docs/assets/joystick-100-vs-778.mp4).
 
-## Training results
+## Dollhouse G1 training results
 
 | Stage | What the model learns | Checkpoint and training scale |
 |---|---|---|
