@@ -2,17 +2,15 @@
 
 This package contains the complete FP32 joystick policy from OpenSprite Stage 3 iteration 600. The four CoLA token decisions and the frozen Stage 1 action decoder run in one ONNX graph. The native actor requests ONNX Runtime's CUDA execution provider on device 0 with TF32 disabled. MacMimic supplies the Xbox, IMU, serial-joint, impedance and protected CAN paths. The target is the same calibrated Jetson 253 and 31-joint OpenSprite used for the MacMimic Xbox trial.
 
-## Download the release on Jetson 253
+## Get the deployment archive on Jetson 253
 
-Use the versioned release asset for the lab test. It contains the trained model, the native runtime patch and the recorded inputs used for the file-only check. A fresh clone of mac-gpc provides these instructions. The lab's existing MacMimic commissioning build supplies the hardware binaries. [Release and checksum](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-jetson253-step600-v1)
+The deployment archive is `opensprite-cola-600-jetson253.zip` (203,907,325 bytes). It includes the trained model, the native runtime patch and the recorded inputs for the file-only check. The lab's existing MacMimic commissioning build supplies the hardware binaries.
 
-Run these commands in Bash on Jetson 253. Keep the extracted directory for the subsequent qualification and trial.
+Check the [project releases](https://github.com/TonyInvent/mac-gpc/releases) for the tag `opensprite-jetson253-step600-v1`. If listed, download the named ZIP asset. If it is absent, copy the same ZIP directly from the training Mac, where it is stored at `runs/opensprite-stage3-joystick/lab/opensprite-cola-600-jetson253.zip`. The green Code download and GitHub's generated source ZIP contain repository source only.
+
+From a writable directory containing the deployment ZIP on 253, verify and extract it in Bash. Keep the extracted directory for qualification and the trial.
 
 ```bash
-mkdir -p "$HOME/mac-gpc-lab"
-cd "$HOME/mac-gpc-lab"
-curl --fail --location --retry 3 --output opensprite-cola-600-jetson253.zip \
-  https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-jetson253-step600-v1/opensprite-cola-600-jetson253.zip
 echo '1f3d01c97bdc48b0c85b0ecbe8ff1b612c10f70bf941947d36d82b919c6897ae  opensprite-cola-600-jetson253.zip' | sha256sum --check -
 unzip -q opensprite-cola-600-jetson253.zip
 cd opensprite-cola-600-jetson253

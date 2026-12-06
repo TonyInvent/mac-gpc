@@ -6,7 +6,7 @@ The training algorithms come from Super-GPC. The Mac backend follows MacMimic's 
 
 ## Test the OpenSprite joystick policy on Jetson 253
 
-For a fresh lab checkout, start with the [Jetson 253 handoff](deploy/jetson253/README.md). It includes the download command, pinned SHA-256, CUDA setup and the sequence from file-only replay to a supported Xbox trial. The [step-600 release](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-jetson253-step600-v1) contains the complete FP32 ONNX policy and native MacMimic runtime adapter. The release has been validated in MuJoCo on the M4 Pro. GPU timing and physical command tracking are pending on Jetson 253.
+For a fresh lab checkout, start with the [Jetson 253 handoff](deploy/jetson253/README.md). It includes archive transfer instructions, the pinned SHA-256, CUDA setup and the sequence from file-only replay to a supported Xbox trial. Use the step-600 deployment ZIP containing the trained FP32 ONNX policy and native MacMimic runtime adapter. The same ZIP can be transferred directly from the training Mac. The model has been validated in MuJoCo on the M4 Pro. GPU timing and physical command tracking are pending on Jetson 253.
 
 ## OpenSprite joystick demo
 
