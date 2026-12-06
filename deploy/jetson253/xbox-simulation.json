@@ -1,0 +1,134 @@
+{
+  "host": "M4 Pro, MuJoCo",
+  "runtime": "1.23.2",
+  "frames": 3650,
+  "min_root_height_m": 0.41114010035076454,
+  "segments": [
+    {
+      "segment": "idle",
+      "seconds": 20,
+      "mean_command_last_second": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_measured_last_second": [
+        -0.0024016576513151526,
+        0.0004253469549006992,
+        0.05399491293577218
+      ]
+    },
+    {
+      "segment": "forward",
+      "seconds": 8,
+      "mean_command_last_second": [
+        0.6999999999999998,
+        0.0,
+        0.0
+      ],
+      "mean_measured_last_second": [
+        0.8215327194336142,
+        0.04090488775127695,
+        -0.034064025479000754
+      ]
+    },
+    {
+      "segment": "right",
+      "seconds": 9,
+      "mean_command_last_second": [
+        0.0,
+        -0.5,
+        0.0
+      ],
+      "mean_measured_last_second": [
+        0.04805762226260005,
+        -0.5325444722011778,
+        -0.07645424240811305
+      ]
+    },
+    {
+      "segment": "brake",
+      "seconds": 4,
+      "mean_command_last_second": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_measured_last_second": [
+        0.030407960380411717,
+        0.01803831360093608,
+        0.03474479685662194
+      ]
+    },
+    {
+      "segment": "reverse",
+      "seconds": 7,
+      "mean_command_last_second": [
+        -0.5,
+        0.0,
+        0.0
+      ],
+      "mean_measured_last_second": [
+        -0.5586680557342794,
+        0.08516595569795155,
+        0.10971317183971496
+      ]
+    },
+    {
+      "segment": "brake",
+      "seconds": 4,
+      "mean_command_last_second": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_measured_last_second": [
+        0.014397093589843117,
+        -0.002670092726503706,
+        -0.03390603802898422
+      ]
+    },
+    {
+      "segment": "turn_left",
+      "seconds": 6,
+      "mean_command_last_second": [
+        0.0,
+        0.0,
+        0.6999999999999998
+      ],
+      "mean_measured_last_second": [
+        -0.12510606603363997,
+        -0.012125784952788033,
+        0.5998492524002765
+      ]
+    },
+    {
+      "segment": "turn_right",
+      "seconds": 10,
+      "mean_command_last_second": [
+        0.0,
+        0.0,
+        -0.6999999999999998
+      ],
+      "mean_measured_last_second": [
+        -0.06530813382866503,
+        0.003911477042584678,
+        -0.8462463951515622
+      ]
+    },
+    {
+      "segment": "stop",
+      "seconds": 5,
+      "mean_command_last_second": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "mean_measured_last_second": [
+        -0.007721929546213079,
+        -0.003995870834601869,
+        -0.0434131188821166
+      ]
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "runtime": "1.23.2",
+  "host": "MacBook Pro M4 Pro (CPUExecutionProvider)",
+  "closed_loop_frames": 700,
+  "recorded_feedback_frames": 803,
+  "actuation": "hardware export via MacMimic C++ observation/history/latch and 100-frame handoff",
+  "max_absolute_raw_action_delta": 9.5367431640625e-07,
+  "frames_above_1e_4": 0,
+  "max_history_delta": 1.4901161193847656e-08,
+  "max_command_delta": 5.960464477539063e-08,
+  "min_root_height_m": 0.4253267999208955,
+  "segments": [
+    {
+      "command_velocity": [
+        0.0,
+        -0.0
+      ],
+      "yaw_rate": 0.0,
+      "mean_body_velocity_second_half": [
+        -0.0004985294600712971,
+        -0.0042377689394064244
+      ]
+    },
+    {
+      "command_velocity": [
+        0.8,
+        -0.0
+      ],
+      "yaw_rate": 0.0,
+      "mean_body_velocity_second_half": [
+        0.9018672293731121,
+        -0.08587826740210314
+      ]
+    },
+    {
+      "command_velocity": [
+        0.0,
+        -0.6
+      ],
+      "yaw_rate": 0.0,
+      "mean_body_velocity_second_half": [
+        0.04431279130813267,
+        -0.43388490591071494
+      ]
+    },
+    {
+      "command_velocity": [
+        0.0,
+        -0.0
+      ],
+      "yaw_rate": 0.7,
+      "mean_body_velocity_second_half": [
+        -0.10521827138762102,
+        0.01902795825855738
+      ]
+    }
+  ],
+  "fixture_sha256": "adcaee78beab0001b1abdfe1c1e4eebb36af74b32c2197a45a7cb544cdfcfccd",
+  "policy_sha256": "4912050f74de141dc52d98886d658f7fccaa6c57d4556408adb6541537740f51",
+  "native_checkpoint_fixed_frames": 17,
+  "native_checkpoint_max_abs_action_delta": 2.1457672119140625e-06,
+  "onnx_checker": "passed",
+  "published_simulator_onnx_sha256": "9b150e3d4bc1f3bf7c2051ce78b67e7067ae9faa51df5c3de326ddffda939b5c",
+  "macos": "26.4.1",
+  "workspace_base": "22b9a9d80f1431c9b7e161bcfc8c65f8b5ea0e8b",
+  "exporter_sha256": "cfb3bc71d984ccec20b2e66d4409d2c26adc9ff0f41463cd9f8b350dd66d1601",
+  "rng": "xorshift32, initial state 1",
+  "reset_history_frames": 10,
+  "model_format": "FP32, ONNX opset 18, batch 1",
+  "control_hz": 50,
+  "cuda_rejection_on_cpu_build": "CUDA execution provider is not enabled in this build.",
+  "cross_compile": {
+    "target": "aarch64-linux-gnu.2.35",
+    "compiler": "zig c++ 0.13.0",
+    "ort_headers": "v1.23.2",
+    "objects": [
+      "offline replay",
+      "protected IPC"
+    ]
+  }
+}

@@ -4,6 +4,10 @@ Train a Super-GPC controller for the Dollhouse G1 on an Apple Silicon Mac. All t
 
 The training algorithms come from Super-GPC. The Mac backend follows MacMimic's approach. Native MuJoCo runs the physics on the CPU, MLX runs dense layers on Metal, and PyTorch manages model weights, optimizer state, and checkpoints. The same three-stage pipeline has also been trained and evaluated in MuJoCo on OpenSprite v5. [Super-GPC](https://github.com/DollhouseRobotics/super-gpc) · [Authors' technical article](https://www.dollhouserobots.com/posts/super-gpc) · [MacMimic](https://github.com/TonyInvent/MacMimic)
 
+## Test the OpenSprite joystick policy on Jetson 253
+
+For a fresh lab checkout, start with the [Jetson 253 handoff](deploy/jetson253/README.md). It includes the download command, pinned SHA-256, CUDA setup and the sequence from file-only replay to a supported Xbox trial. The [step-600 release](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-jetson253-step600-v1) contains the complete FP32 ONNX policy and native MacMimic runtime adapter. The release has been validated in MuJoCo on the M4 Pro. GPU timing and physical command tracking are pending on Jetson 253.
+
 ## OpenSprite joystick demo
 
 [![OpenSprite in MuJoCo following the same joystick commands at Stage 3 iterations 600 (left) and 639 (right)](docs/assets/opensprite-joystick-600-vs-639.webp)](docs/assets/opensprite-joystick-600-vs-639.mp4)
