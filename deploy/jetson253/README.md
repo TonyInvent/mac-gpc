@@ -2,30 +2,42 @@
 
 This package contains the complete FP32 joystick policy from OpenSprite Stage 3 iteration 600. The four CoLA token decisions and the frozen Stage 1 action decoder run in one ONNX graph. The native actor requests ONNX Runtime's CUDA execution provider on device 0 with TF32 disabled. MacMimic supplies the Xbox, IMU, serial-joint, impedance and protected CAN paths. The target is the same calibrated Jetson 253 and 31-joint OpenSprite used for the MacMimic Xbox trial.
 
-## Get the deployment archive on Jetson 253
+## Download and verify the step-600 release
 
-The deployment archive is `opensprite-cola-600-jetson253.zip` (203,907,325 bytes). It includes the trained model, the native runtime patch and the recorded inputs for the file-only check. The lab's existing MacMimic commissioning build supplies the hardware binaries.
+**Hardware status:** The policy has passed simulation and numerical parity checks on the M4 Pro. Jetson 253 GPU latency, live feedback timing and powered OpenSprite walking have yet to be tested. [Mac parity measurements](mac-validation.json) · [Simulated Xbox tracking](xbox-simulation.json)
 
-Check the [project releases](https://github.com/TonyInvent/mac-gpc/releases) for the tag `opensprite-jetson253-step600-v1`. If listed, download the named ZIP asset. If it is absent, copy the same ZIP directly from the training Mac, where it is stored at `runs/opensprite-stage3-joystick/lab/opensprite-cola-600-jetson253.zip`. The green Code download and GitHub's generated source ZIP contain repository source only.
+On Jetson 253, download the deployment ZIP and its companion checksum from the release's **Assets** section. The ZIP contains the trained ONNX model, adapter, setup scripts and recorded feedback for offline replay. [Step-600 prerelease](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-jetson253-step600-v1) · [Deployment ZIP (194 MiB)](https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-jetson253-step600-v1/opensprite-cola-600-jetson253.zip) · [SHA-256 file](https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-jetson253-step600-v1/opensprite-cola-600-jetson253.zip.sha256)
 
-From a writable directory containing the deployment ZIP on 253, verify and extract it in Bash. Keep the extracted directory for qualification and the trial.
+For a first installation, run this Bash block on 253. It downloads both assets, verifies the ZIP before extraction, then checks every packaged file.
 
 ```bash
-echo '1f3d01c97bdc48b0c85b0ecbe8ff1b612c10f70bf941947d36d82b919c6897ae  opensprite-cola-600-jetson253.zip' | sha256sum --check -
-unzip -q opensprite-cola-600-jetson253.zip
-cd opensprite-cola-600-jetson253
-sha256sum --check SHA256SUMS
+(
+  set -e
+  archive=opensprite-cola-600-jetson253.zip
+  url=https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-jetson253-step600-v1
+  mkdir -p "$HOME/mac-gpc-lab"
+  cd "$HOME/mac-gpc-lab"
+  curl --fail --location --retry 3 --remote-name "$url/$archive"
+  curl --fail --location --retry 3 --remote-name "$url/$archive.sha256"
+  sha256sum --check "$archive.sha256"
+  unzip -q "$archive"
+  cd "${archive%.zip}"
+  sha256sum --check SHA256SUMS
+)
 ```
 
-The M4 Pro completed simulation and numerical parity checks. GPU latency, live feedback timing and powered walking with this policy still require measurement on 253. Record the GPU replay report and the disabled/fault commissioning results before the onsite operator starts a powered run. [Mac parity measurements](mac-validation.json) · [Simulated Xbox tracking](xbox-simulation.json) · [Model interface and joint order](deployment.json)
+The archive SHA-256 is `1f3d01c97bdc48b0c85b0ecbe8ff1b612c10f70bf941947d36d82b919c6897ae`. Both checksum commands should report `OK`. After a successful extraction, use the same package directory for replay, qualification and the powered trial.
 
-## Start in the lab
+## Run the first GPU replay on Jetson 253
 
-Extract the zip into a writable directory on 253 and enter the extracted directory. Identify the checkout that contains the existing, working MacMimic commissioning build. The following first command runs without opening robot devices.
+Run the following commands from a terminal on 253. Replace the example path with the existing MacMimic checkout used to commission this robot. The script uses the extracted package's top-level `policy.onnx` and replays 803 recorded frames without opening robot devices.
 
 ```bash
+cd "$HOME/mac-gpc-lab/opensprite-cola-600-jetson253"
 bash prepare.sh /path/to/your/MacMimic
 ```
+
+On success, inspect `MacMimic/sim2real/build/jetson253/gpu-admission.json` for CUDA kernel placement and 50 Hz timing. Continue to [the supported Xbox trial](#run-the-supported-xbox-trial) after replay passes. If preparation reports missing CUDA libraries, follow the GPU dependency instructions below and rerun the same command.
 
 The package includes the required MacMimic sources, hardware calibration, bound hardware contract and recorded feedback from revision `a8ca0bfb685df4071aaafe864da0915ca70b5b75`. Preparation builds the new actor in a separate directory, verifies the original build's `trial.sha256`, and copies its CAN controller and IMU binaries. If the verified build is elsewhere, set `SPRITE_STOCK_BUILD` to the directory containing `trial.sha256`. The default Python for commissioning is `/home/tony/open_sprite_runtime/.venv/bin/python`. Set `SPRITE_PYTHON` if that environment moved. Keep the prepared directory at the same absolute path for subsequent launches.
 
