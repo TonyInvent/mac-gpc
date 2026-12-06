@@ -6,7 +6,7 @@ The training algorithms come from Super-GPC. The Mac backend follows MacMimic's 
 
 ## Test the OpenSprite joystick policy on Jetson Orin Nano
 
-For a fresh lab checkout, start with the [Jetson Orin Nano handoff](deploy/jetson253/README.md). It includes archive transfer instructions, the pinned SHA-256, CUDA setup and the sequence from file-only replay to a supported Xbox trial. Use the step-600 deployment ZIP containing the trained FP32 ONNX policy and native MacMimic runtime adapter. The same ZIP can be transferred directly from the training Mac. The model has been validated in MuJoCo on the M4 Pro. GPU timing and physical command tracking are pending on Jetson Orin Nano.
+The [OpenSprite runtime](runtime/README.md) builds directly from this repository. On the lab Jetson Orin Nano, enter `runtime/`, run `python3 fetch_models.py` to obtain the step-600 ONNX weights, and follow the CUDA replay and Xbox commissioning instructions. The policy has been validated in MuJoCo on the M4 Pro. **Jetson GPU timing and physical OpenSprite walking are still untested.** [Model release](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-step600-jetson-orin-nano-v2)
 
 ## OpenSprite joystick demo
 

@@ -11,9 +11,8 @@ from pathlib import Path
 import numpy as np
 
 
-def main(package, work):
-  repo = package / "MacMimic"
-  fixture = repo / "sim2real/evidence/xbox803-input.bin"
+def main(runtime, work):
+  fixture = runtime / "replay/xbox803-input.bin"
   replay = work / "build/sprite_supermimic_replay"
   flags = [
     "--macmimic-100k",
@@ -30,7 +29,7 @@ def main(package, work):
     struct.pack_into("<I", recorded, 24, 8)
     short = tmp / "short.bin"
     short.write_bytes(recorded[: 32 + 93 * 8 + 8 * 71 * 8])
-    base = ["taskset", "-c", "4,5", str(replay), str(package / "policy.onnx")]
+    base = ["taskset", "-c", "4,5", str(replay), str(runtime / "models/step600/policy.onnx")]
     subprocess.run(
       [
         *base,
@@ -69,7 +68,7 @@ def main(package, work):
       ]
     )
     frames = np.fromfile(out, dtype=dtype)
-    golden = np.fromfile(package / "replay-actions.f32", dtype="<f4").reshape(-1, 31)
+    golden = np.fromfile(runtime / "replay/replay-actions.f32", dtype="<f4").reshape(-1, 31)
     if len(frames) != 803 or not np.isfinite(frames["target"]).all():
       raise RuntimeError("Incomplete or nonfinite native replay")
     delta = float(np.max(np.abs(frames["raw"] - golden)))

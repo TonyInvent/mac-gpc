@@ -1,0 +1,5 @@
+# Preserve the exact bytes used by hardware and replay fingerprints.
+hardware/** -text
+replay/*.bin binary
+replay/*.f32 binary
+native/third_party/tdk_icm45686/imu/* -text
