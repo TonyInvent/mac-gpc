@@ -3,7 +3,7 @@
 set -euo pipefail
 package=$(cd "$(dirname "$0")" && pwd)
 (( $# == 1 )) || { echo "Usage: bash prepare.sh /path/to/MacMimic" >&2; exit 2; }
-[[ $(uname -sm) == "Linux aarch64" && $(hostname -s) == tony-jetson ]] || { echo "This build targets Jetson 253 (tony-jetson)." >&2; exit 2; }
+[[ $(uname -sm) == "Linux aarch64" && $(hostname -s) == tony-jetson ]] || { echo "This build targets Jetson Orin Nano (tony-jetson)." >&2; exit 2; }
 source_repo=$(cd "$1" && pwd)
 cd "$package"
 stock=${SPRITE_STOCK_BUILD:-"$source_repo/sim2real/build/jetson253"}

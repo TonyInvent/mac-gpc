@@ -1,14 +1,16 @@
-# OpenSprite CoLA joystick on Jetson 253
+# OpenSprite CoLA joystick on Jetson Orin Nano
 
-This package contains the complete FP32 joystick policy from OpenSprite Stage 3 iteration 600. The four CoLA token decisions and the frozen Stage 1 action decoder run in one ONNX graph. The native actor requests ONNX Runtime's CUDA execution provider on device 0 with TF32 disabled. MacMimic supplies the Xbox, IMU, serial-joint, impedance and protected CAN paths. The target is the same calibrated Jetson 253 and 31-joint OpenSprite used for the MacMimic Xbox trial.
+This package contains the complete FP32 joystick policy from OpenSprite Stage 3 iteration 600. The four CoLA token decisions and the frozen Stage 1 action decoder run in one ONNX graph. The native actor requests ONNX Runtime's CUDA execution provider on device 0 with TF32 disabled. MacMimic supplies the Xbox, IMU, serial-joint, impedance and protected CAN paths. The target is the same calibrated Jetson Orin Nano and 31-joint OpenSprite used for the MacMimic Xbox trial.
+
+The suffix `253` in the existing filenames and paths refers to the last octet of the lab unit’s LAN IP address.
 
 ## Download and verify the step-600 release
 
-**Hardware status:** The policy has passed simulation and numerical parity checks on the M4 Pro. Jetson 253 GPU latency, live feedback timing and powered OpenSprite walking have yet to be tested. [Mac parity measurements](mac-validation.json) · [Simulated Xbox tracking](xbox-simulation.json)
+**Hardware status:** The policy has passed simulation and numerical parity checks on the M4 Pro. Jetson Orin Nano GPU latency, live feedback timing and powered OpenSprite walking have yet to be tested. [Mac parity measurements](mac-validation.json) · [Simulated Xbox tracking](xbox-simulation.json)
 
-On Jetson 253, download the deployment ZIP and its companion checksum from the release's **Assets** section. The ZIP contains the trained ONNX model, adapter, setup scripts and recorded feedback for offline replay. [Step-600 prerelease](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-jetson253-step600-v1) · [Deployment ZIP (194 MiB)](https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-jetson253-step600-v1/opensprite-cola-600-jetson253.zip) · [SHA-256 file](https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-jetson253-step600-v1/opensprite-cola-600-jetson253.zip.sha256)
+On Jetson Orin Nano, download the deployment ZIP and its companion checksum from the release's **Assets** section. The ZIP contains the trained ONNX model, adapter, setup scripts and recorded feedback for offline replay. [Step-600 prerelease](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-jetson253-step600-v1) · [Deployment ZIP (194 MiB)](https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-jetson253-step600-v1/opensprite-cola-600-jetson253.zip) · [SHA-256 file](https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-jetson253-step600-v1/opensprite-cola-600-jetson253.zip.sha256)
 
-For a first installation, run this Bash block on 253. It downloads both assets, verifies the ZIP before extraction, then checks every packaged file.
+For a first installation, run this Bash block on the Jetson Orin Nano. It downloads both assets, verifies the ZIP before extraction, then checks every packaged file.
 
 ```bash
 (
@@ -28,9 +30,9 @@ For a first installation, run this Bash block on 253. It downloads both assets, 
 
 The archive SHA-256 is `1f3d01c97bdc48b0c85b0ecbe8ff1b612c10f70bf941947d36d82b919c6897ae`. Both checksum commands should report `OK`. After a successful extraction, use the same package directory for replay, qualification and the powered trial.
 
-## Run the first GPU replay on Jetson 253
+## Run the first GPU replay on Jetson Orin Nano
 
-Run the following commands from a terminal on 253. Replace the example path with the existing MacMimic checkout used to commission this robot. The script uses the extracted package's top-level `policy.onnx` and replays 803 recorded frames without opening robot devices.
+Run the following commands from a terminal on the Jetson Orin Nano. Replace the example path with the existing MacMimic checkout used to commission this robot. The script uses the extracted package's top-level `policy.onnx` and replays 803 recorded frames without opening robot devices.
 
 ```bash
 cd "$HOME/mac-gpc-lab/opensprite-cola-600-jetson253"
