@@ -4,6 +4,10 @@ Train a Super-GPC controller for the Dollhouse G1 on an Apple Silicon Mac. All t
 
 The training algorithms come from Super-GPC. The Mac backend follows MacMimic's approach. Native MuJoCo runs the physics on the CPU, MLX runs dense layers on Metal, and PyTorch manages model weights, optimizer state, and checkpoints. The same three-stage pipeline has also been trained and evaluated in MuJoCo on OpenSprite v5. [Super-GPC](https://github.com/DollhouseRobotics/super-gpc) · [Authors' technical article](https://www.dollhouserobots.com/posts/super-gpc) · [MacMimic](https://github.com/TonyInvent/MacMimic)
 
+## GPU inference for humanoid control on Jetson
+
+Our Orin Nano case study covers GPU operator placement, action parity, CUDA Graph replay and the timing budget from scheduled wake to CAN transmission. It includes successful and failed 50 Hz runs, GPU/host attribution for a traced stall, and the 25 W clock settings that brought inference p99 to 10.72–10.74 ms across three trials. All 45,903 offline frames met their 20 ms deadline. [Measuring a 50 Hz Jetson GPU control loop](docs/jetson-control-latency.md)
+
 ## Test the OpenSprite joystick policy on Jetson Orin Nano
 
 The current lab candidate is **swing4-50**. It uses the OpenSprite CoLA policy at 50 Hz with a one-second handoff from the measured joint pose. At a 0.15 m/s command, median left and right steps in MuJoCo were 4.7 and 5.9 cm. The original standing gate passed on 31 of 32 held-out starts. On Jetson 253 at 25 W, one 15,301-frame CUDA Graph replay finished every frame within 14.90 ms. An independent rebuild missed one 20 ms deadline at 23.04 ms. The onsite operator reported walking with the lab Xbox profile and preferred MacMimic’s handling. [Lab setup and Xbox instructions](runtime/README.md) · [Download the release](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-swing4-50-jetson-orin-nano) · [Watch the 44-second simulation](https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-swing4-50-jetson-orin-nano/opensprite-swing4-50-joystick.mp4)
