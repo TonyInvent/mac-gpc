@@ -76,6 +76,8 @@ The 803-frame check found a maximum absolute raw-action error of 3.34 × 10⁻�
 
 In the onsite Xbox trial using the lab's first-active-frame handoff to joystick control, the operator reported that the robot could walk and preferred MacMimic's handling. This was a qualitative observation. The replay measures timing and output parity.
 
+On December 10, the operator walked the robot under Xbox control with the fixed 25 W clock profile and described the motion as aggressive. The lab checkout opened Xbox control on the first active frame and used a one-second LB+RB stop. The repository launcher uses a standing checkpoint and a three-second stop hold. The powered report for `trial-zuLNfS` recorded an Xbox operator disable request and `passed: false`. Feedback confirmed that all 31 drives were disabled at exit, and the clock service restored the previous settings.
+
 ## Qualify the build and test the Xbox controller
 
 Keep the checkout at the same path. Actual disabled, injected-fault and powered phases each acquire the 25 W profile before IMU calibration and restore it on exit. The powered launcher accepts evidence from the same clock profile and build. After upgrading, run preparation and repeat qualification. A cache-only check reads the stored evidence without acquiring clocks. With the robot supported, drives disabled and Xbox connected, run the disabled feedback trial and the injected deadline-fault check. Both commands below use OpenIMU CAN FD by default. For SPI, pass `--imu-backend spi` consistently in all phases.
