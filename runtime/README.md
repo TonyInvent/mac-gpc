@@ -1,18 +1,17 @@
 # OpenSprite joystick on the Jetson Orin Nano
 
-**Use the swing4-50 release for the next lab trial.** This Stage 3 policy runs at 50 Hz and blends from the measured joint pose over its first 50 control ticks (1.0 s). In held-out MuJoCo trials, 31 of 32 starts passed the original 20-second standing gate. Seed 9005 finished with only 32 of the required 50 consecutive quiet ticks. All 32 remained upright. This candidate still needs GPU timing and powered validation on the Jetson Orin Nano and OpenSprite. [Simulation results](policy/swing4-validation.json) · [Simulation video](https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-swing4-50-jetson-orin-nano/opensprite-swing4-50-joystick.mp4)
+The swing4-50 Stage 3 policy runs at 50 Hz and blends from the measured joint pose over its first 50 control ticks (1.0 s). In held-out MuJoCo trials, 31 of 32 starts passed the original 20-second standing gate. Seed 9005 finished with only 32 of the required 50 consecutive quiet ticks. All 32 remained upright. Jetson 253 replay results and onsite walking observations are recorded below. [Simulation results](policy/swing4-validation.json) · [Simulation video](https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-swing4-50-jetson-orin-nano/opensprite-swing4-50-joystick.mp4)
 
 ## Install the matched runtime and weights
 
-On the lab Jetson, use this tagged checkout in its own directory so that the runtime, replay reference, model and handoff match. Run the remaining commands from its `runtime/` directory. [Release assets](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-swing4-50-jetson-orin-nano)
+Use the checkout containing this README for the CUDA Graph runtime. It loads the model and replay reference from the swing4-50 release. From the repository root on Jetson 253, run the setup in the runtime directory. [Release assets](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-swing4-50-jetson-orin-nano)
 
 ```bash
-git clone --depth 1 --branch opensprite-swing4-50-jetson-orin-nano https://github.com/TonyInvent/mac-gpc.git mac-gpc-swing4-50
-cd mac-gpc-swing4-50/runtime
+cd runtime
 python3 fetch_models.py
 ```
 
-For offline installation, transfer the tagged checkout and the release asset `opensprite-swing4-50-models.zip`. In place of the last command, run:
+For offline installation, transfer this checkout and the release asset `opensprite-swing4-50-models.zip`. In place of the last command, run:
 
 ```bash
 python3 fetch_models.py --archive /path/to/opensprite-swing4-50-models.zip
@@ -22,7 +21,7 @@ The installer verifies the archive and each file. The walking policy is `models/
 
 ## Build and replay recorded feedback
 
-The Jetson needs a C++17 toolchain, CMake, Python 3.10+ with NumPy, curl, and GPU-enabled Linux aarch64 ONNX Runtime 1.23.2 with matching headers, CUDA and cuDNN. The prepared lab unit supplies the KCAN driver, CPU-frequency lease service, Xbox and sensor devices. Select a Python environment with `SPRITE_PYTHON` if the system Python lacks NumPy. Use the same environment for preparation and commissioning.
+The Jetson needs a C++17 toolchain, CMake 3.17+ with CUDA Toolkit discovery, Python 3.10+ with NumPy, curl, and GPU-enabled Linux aarch64 ONNX Runtime 1.23.2 with matching headers, CUDA and cuDNN. The prepared lab unit supplies the KCAN driver, CPU-frequency lease service, Xbox and sensor devices. Select a Python environment with `SPRITE_PYTHON` if the system Python lacks NumPy. Use the same environment for preparation and commissioning.
 
 ```bash
 cat /etc/nv_tegra_release
@@ -55,6 +54,27 @@ bash prepare.sh
 Check that `passed` is true in `gpu-admission.json`. The short profile checks that matrix and attention operators ran on CUDA. The unprofiled pass compares 24,893 joint actions from 803 recorded frames, requires maximum absolute raw-action error at most 0.001 and allows zero missed 20 ms deadlines and checks the measured-pose handoff against the expected joint targets (maximum error 1e-9 rad). The on-robot controller separately measures feedback-to-target time under CAN and IMU load.
 
 The reference actions come from the released ONNX on the Mac CPU with ONNX Runtime 1.23.2. A separate comparison with the training checkpoint found two frames out of 803 where the sampled motion tokens differed. The largest normalized action difference was 0.175. The Jetson check compares against the released ONNX reference across all 803 frames. If it fails, keep `gpu-admission.json` and the recorded output in the build directory for diagnosis and stop before powered testing.
+
+## Jetson 253 replay and walking observations
+
+For the paired 25 W fixed-clock benchmark, run `bash prepare-25w.sh --repeat 2` from this directory with the same ORT environment. Each run saves its own admission report and frame timings. [GPU inference timing for a 50 Hz controller](../docs/jetson-control-latency.md)
+
+On December 10, 2026, Jetson 253 (Orin Nano, 25 W) ran the original swing4-50 FP32 ONNX policy with ORT CUDA 1.23.2 and TF32 disabled. CUDA Graph replays the inference kernels with fixed input and output buffers in CPU/GPU shared memory. The node-placement profile runs separately with graph capture disabled.
+
+| Continuous replay, 15,301 frames | Before | Lab CUDA Graph run | Independent CUDA Graph rebuild |
+| --- | ---: | ---: | ---: |
+| Inference p99 | 14.14 ms | 13.52 ms | 13.66 ms |
+| Maximum inference time | 22.78 ms | 14.83 ms | 22.98 ms |
+| Maximum time from scheduled wake to completed target | 22.84 ms | 14.90 ms | 23.04 ms |
+| Frames missing the 20 ms deadline | 2 | 0 | 1 |
+
+To reproduce the optimized measurement, run `bash prepare.sh` using the ORT paths above. All three runs used the same recorded 803-frame input, repeated continuously at 50 Hz after 100 warmup frames, with two inference threads on CPUs 4 and 5 and their clock held at 1.344 GHz. Sampler and observation history carry across repeats. The longest frame finished 5.10 ms inside the deadline in the first optimized run. This interval includes wake-up latency and local processing. Physical CAN transmission is measured separately.
+
+An independent build from the swing4-50 release with the CUDA Graph changes missed one deadline and failed admission. Frame 1800 (zero-based) woke 0.057 ms late and spent 22.979 ms in inference. The 803-frame check passed, and the full output digest matched in both optimized runs. That frame had no device trace. With the same 25 W mode and fixed CPU, GPU and memory clocks, an initial comparison and two formal repetitions each completed all 15,301 frames within 20 ms. Their inference p99 values were 10.74, 10.73 and 10.72 ms. The slowest target across the three finished in 17.55 ms.
+
+The 803-frame check found a maximum absolute raw-action error of 3.34 × 10⁻⁶ against the released ONNX reference. Across all 15,301 frames the serialized observations, raw actions, action histories and joint targets matched the baseline byte for byte. Preparation records the long run under `continuous_replay` in `gpu-admission.json` and keeps per-frame timings in `continuous-gpu.timing.csv`. [Recorded measurements and output digest](policy/swing4-jetson-replay.json)
+
+In the onsite Xbox trial using the lab's first-active-frame handoff to joystick control, the operator reported that the robot could walk and preferred MacMimic's handling. This was a qualitative observation. The replay measures timing and output parity.
 
 ## Qualify the build and test the Xbox controller
 

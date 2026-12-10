@@ -20,6 +20,9 @@
 #endif
 #endif
 #include <onnxruntime_cxx_api.h>
+#ifdef SPRITE_CUDA_GRAPH
+#include <cuda_runtime_api.h>
+#endif
 #include "sling_window.hpp"
 #include "standing_groove.hpp"
 #include "inference_diagnostics.hpp"
@@ -42,6 +45,46 @@
 #endif
 
 namespace {
+#ifdef SPRITE_CUDA_GRAPH
+// The Orin GPU shares DRAM with the CPU. Give the captured graph stable
+// mapped input/output buffers and wait for completion before reading output.
+static void check_cuda(cudaError_t status) {
+  if (status != cudaSuccess) throw std::runtime_error(cudaGetErrorString(status));
+}
+
+template <std::size_t N>
+struct MappedTensor {
+  struct Release { void operator()(float* p) const noexcept { cudaFreeHost(p); } };
+  std::unique_ptr<float, Release> host;
+  Ort::Value tensor{nullptr};
+
+  explicit MappedTensor(const Ort::MemoryInfo& memory) {
+    void* cpu = nullptr;
+    check_cuda(cudaHostAlloc(&cpu, N * sizeof(float), cudaHostAllocMapped));
+    host.reset(static_cast<float*>(cpu));
+    void* gpu = nullptr;
+    check_cuda(cudaHostGetDevicePointer(&gpu, cpu, 0));
+    const std::array<int64_t, 2> dims{1, N};
+    tensor = Ort::Value::CreateTensor<float>(memory, static_cast<float*>(gpu),
+                                             N, dims.data(), dims.size());
+  }
+};
+
+struct GraphBuffers {
+  Ort::MemoryInfo memory{"Cuda", OrtDeviceAllocator, 0, OrtMemTypeDefault};
+  MappedTensor<998> input{memory};
+  MappedTensor<31> output{memory};
+  Ort::IoBinding binding;
+
+  GraphBuffers(Ort::Session& session, const char* input_name, const char* output_name)
+      : binding(session) {
+    binding.BindInput(input_name, input.tensor);
+    binding.BindOutput(output_name, output.tensor);
+  }
+};
+
+#endif
+
 using Clock=std::chrono::steady_clock;
 using Core=sprite_policy::SuperMimicCore;
 using Input=std::array<double,71>;
@@ -301,6 +344,11 @@ int main(int argc,char** argv) {
       pool.SetGlobalInterOpNumThreads(1);
       pool.SetGlobalSpinControl(0);
     }
+#ifdef SPRITE_CUDA_GRAPH
+    const bool capture = gpc_cuda && profile_path.empty();
+#else
+    const bool capture = false;
+#endif
     Ort::Env env = gpc_cuda ? Ort::Env(pool, ORT_LOGGING_LEVEL_WARNING, "opensprite-gpc-cuda")
                             : Ort::Env(ORT_LOGGING_LEVEL_WARNING,"sprite-supermimic-file-only");
     Ort::SessionOptions options;options.SetIntraOpNumThreads(threads);options.SetInterOpNumThreads(1);
@@ -316,9 +364,9 @@ int main(int argc,char** argv) {
       Ort::ThrowOnError(api.CreateCUDAProviderOptions(&raw_options));
       std::unique_ptr<OrtCUDAProviderOptionsV2,decltype(api.ReleaseCUDAProviderOptions)>
           cuda(raw_options,api.ReleaseCUDAProviderOptions);
-      const char* keys[]={"device_id","use_tf32"};
-      const char* vals[]={"0","0"};
-      Ort::ThrowOnError(api.UpdateCUDAProviderOptions(cuda.get(),keys,vals,2));
+      const char* keys[]={"device_id","use_tf32","enable_cuda_graph"};
+      const char* vals[]={"0","0",capture ? "1" : "0"};
+      Ort::ThrowOnError(api.UpdateCUDAProviderOptions(cuda.get(),keys,vals,3));
       Ort::ThrowOnError(api.SessionOptionsAppendExecutionProvider_CUDA_V2(options,cuda.get()));
       if(!profile_path.empty())options.EnableProfiling(profile_path.c_str());
     }
@@ -346,9 +394,21 @@ int main(int argc,char** argv) {
     const double load_ms=ms(Clock::now()-load_start);
     sprite_gpc::Command command;
     std::optional<double> measured_yaw;
+#ifdef SPRITE_CUDA_GRAPH
+    std::optional<GraphBuffers> buffers;
+    if (capture) buffers.emplace(session, ins[0], outs[0]);
+#endif
     const auto infer=[&](std::array<float,993>& observation,std::array<float,31>& raw) {
       std::array<float,998> packed{};
       if(gpc_cuda)packed=command.pack(observation,measured_yaw);
+#ifdef SPRITE_CUDA_GRAPH
+      if (buffers) {
+        std::copy(packed.begin(), packed.end(), buffers->input.host.get());
+        session.Run(Ort::RunOptions{nullptr}, buffers->binding);
+        std::copy_n(buffers->output.host.get(), raw.size(), raw.begin());
+        return;
+      }
+#endif
       auto tensor=Ort::Value::CreateTensor<float>(memory,gpc_cuda?packed.data():observation.data(),
           gpc_cuda?packed.size():observation.size(),shape.data(),shape.size());
       auto values=session.Run(Ort::RunOptions{nullptr},ins,&tensor,1,outs,1);
@@ -671,6 +731,7 @@ int main(int argc,char** argv) {
           <<(paced?"paced_recorded_states_no_hardware":"offline_replay_no_hardware")
 #endif
           <<"\",\"frames\":"<<count<<",\"policy_hz\":50,\"threads\":"<<threads
+          <<",\"cuda_graph\":"<<(capture ? "true" : "false")
           <<",\"warmup_frames\":"<<warmup<<",\"session_load_ms\":"<<load_ms
           <<",\"loop_wall_ms\":"<<wall_ms<<",\"ort_version\":\""<<OrtGetApiBase()->GetVersionString()
           <<"\",\"inference_ms\":";stats(report,inference);

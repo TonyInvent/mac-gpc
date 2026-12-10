@@ -1,0 +1,560 @@
+{
+  "date": "2026-12-10",
+  "hardware": "Jetson 253, Orin Nano",
+  "power_mode": "25W",
+  "release_base": "f3b4d8fb4828ea38a0bcaf626b2b69cc17ab1bfb",
+  "policy_sha256": "d21166b71b331bf52c3885e0f50bb7a5ca5070beafd8d9abdcdf655b772e658b",
+  "recorded_fixture_sha256": "588b57c08a44e777744bf7ac10d4038d5d537350f1c575325ace46be12d65bfc",
+  "before": {
+    "profile": "supermimic_v5_10f",
+    "mode": "paced_recorded_states_no_hardware",
+    "frames": 15301,
+    "policy_hz": 50,
+    "threads": 2,
+    "warmup_frames": 100,
+    "session_load_ms": 809.539042,
+    "loop_wall_ms": 306013.977307,
+    "ort_version": "1.23.2",
+    "inference_ms": {
+      "mean": 13.9264949701,
+      "p50": 13.926115,
+      "p95": 13.989524,
+      "p99": 14.136881,
+      "max": 22.775249
+    },
+    "service_ms": {
+      "mean": 13.9319869739,
+      "p50": 13.931498,
+      "p95": 13.994773,
+      "p99": 14.141889,
+      "max": 22.78232
+    },
+    "wake_lateness_ms": {
+      "mean": 0.0616348736684,
+      "p50": 0.060055,
+      "p95": 0.062693,
+      "p99": 0.064821,
+      "max": 6.70774
+    },
+    "finish_lateness_ms": {
+      "mean": 13.9936218475,
+      "p50": 13.991699,
+      "p95": 14.055093,
+      "p99": 14.205105,
+      "max": 22.842278
+    },
+    "deadline_misses": 2,
+    "hardware_tx": 0,
+    "live_devices_opened": 0
+  },
+  "after": {
+    "continuous_replay": {
+      "profile": "supermimic_v5_10f",
+      "mode": "paced_recorded_states_no_hardware",
+      "frames": 15301,
+      "policy_hz": 50,
+      "threads": 2,
+      "cuda_graph": true,
+      "warmup_frames": 100,
+      "session_load_ms": 598.271096,
+      "loop_wall_ms": 306013.407727,
+      "ort_version": "1.23.2",
+      "inference_ms": {
+        "mean": 13.3390505148,
+        "p50": 13.345867,
+        "p95": 13.375288,
+        "p99": 13.519285,
+        "max": 14.827731
+      },
+      "service_ms": {
+        "mean": 13.344446883,
+        "p50": 13.351291,
+        "p95": 13.380678,
+        "p99": 13.524596,
+        "max": 14.834259
+      },
+      "wake_lateness_ms": {
+        "mean": 0.0579548312529,
+        "p50": 0.057633,
+        "p95": 0.05983,
+        "p99": 0.060989,
+        "max": 0.818643
+      },
+      "finish_lateness_ms": {
+        "mean": 13.4024017143,
+        "p50": 13.409167,
+        "p95": 13.438705,
+        "p99": 13.582495,
+        "max": 14.900859
+      },
+      "deadline_misses": 0,
+      "hardware_tx": 0,
+      "live_devices_opened": 0
+    },
+    "continuous_output_sha256": "db72badffb4af9db1e57aec3109c09e49fed5eac7dc39bf79e9d19c0bdc76bca",
+    "continuous_matches_release": true,
+    "passed": true,
+    "max_raw_action_delta": 3.337860107421875e-06,
+    "raw_action_mismatch_frames": 0,
+    "first_raw_action_mismatch_frame": null,
+    "handoff_ticks": 50,
+    "max_handoff_target_error_rad": 9.71445146547012e-17,
+    "native_timing": {
+      "profile": "supermimic_v5_10f",
+      "mode": "paced_recorded_states_no_hardware",
+      "frames": 803,
+      "policy_hz": 50,
+      "threads": 2,
+      "cuda_graph": true,
+      "warmup_frames": 100,
+      "session_load_ms": 809.296833,
+      "loop_wall_ms": 16053.356771,
+      "ort_version": "1.23.2",
+      "inference_ms": {
+        "mean": 13.1077255517,
+        "p50": 13.306756,
+        "p95": 13.341318,
+        "p99": 13.448009,
+        "max": 13.530287
+      },
+      "service_ms": {
+        "mean": 13.112940858,
+        "p50": 13.312007,
+        "p95": 13.346278,
+        "p99": 13.451947,
+        "max": 13.535631
+      },
+      "wake_lateness_ms": {
+        "mean": 0.0574904470735,
+        "p50": 0.057396,
+        "p95": 0.059312,
+        "p99": 0.060592,
+        "max": 0.077078
+      },
+      "finish_lateness_ms": {
+        "mean": 13.1704313051,
+        "p50": 13.369455,
+        "p95": 13.403923,
+        "p99": 13.509556,
+        "max": 13.593806
+      },
+      "deadline_misses": 0,
+      "hardware_tx": 0,
+      "live_devices_opened": 0
+    },
+    "dense_node_events": {
+      "Gemm/CUDAExecutionProvider": 380,
+      "FusedMatMul/CUDAExecutionProvider": 240,
+      "MatMul/CUDAExecutionProvider": 510
+    },
+    "providers": {
+      "CUDAExecutionProvider": 5920,
+      "CPUExecutionProvider": 450
+    }
+  },
+  "independent_rebuild": {
+    "continuous_replay": {
+      "profile": "supermimic_v5_10f",
+      "mode": "paced_recorded_states_no_hardware",
+      "frames": 15301,
+      "policy_hz": 50,
+      "threads": 2,
+      "cuda_graph": true,
+      "warmup_frames": 100,
+      "session_load_ms": 591.496047,
+      "loop_wall_ms": 306013.380278,
+      "ort_version": "1.23.2",
+      "inference_ms": {
+        "mean": 13.3702013369,
+        "p50": 13.3354,
+        "p95": 13.524468,
+        "p99": 13.6567,
+        "max": 22.979463
+      },
+      "service_ms": {
+        "mean": 13.3756038073,
+        "p50": 13.340853,
+        "p95": 13.530101,
+        "p99": 13.66221,
+        "max": 22.985255
+      },
+      "wake_lateness_ms": {
+        "mean": 0.0587499184367,
+        "p50": 0.058349,
+        "p95": 0.0606,
+        "p99": 0.061613,
+        "max": 3.04323
+      },
+      "finish_lateness_ms": {
+        "mean": 13.4343537258,
+        "p50": 13.399419,
+        "p95": 13.588939,
+        "p99": 13.722053,
+        "max": 23.042622
+      },
+      "deadline_misses": 1,
+      "hardware_tx": 0,
+      "live_devices_opened": 0
+    },
+    "continuous_output_sha256": "db72badffb4af9db1e57aec3109c09e49fed5eac7dc39bf79e9d19c0bdc76bca",
+    "continuous_matches_release": true,
+    "passed": false,
+    "max_raw_action_delta": 3.337860107421875e-06,
+    "raw_action_mismatch_frames": 0,
+    "first_raw_action_mismatch_frame": null,
+    "handoff_ticks": 50,
+    "max_handoff_target_error_rad": 9.71445146547012e-17,
+    "native_timing": {
+      "profile": "supermimic_v5_10f",
+      "mode": "paced_recorded_states_no_hardware",
+      "frames": 803,
+      "policy_hz": 50,
+      "threads": 2,
+      "cuda_graph": true,
+      "warmup_frames": 100,
+      "session_load_ms": 792.050731,
+      "loop_wall_ms": 16053.527372,
+      "ort_version": "1.23.2",
+      "inference_ms": {
+        "mean": 13.2622583275,
+        "p50": 13.449706,
+        "p95": 13.641938,
+        "p99": 13.670432,
+        "max": 13.690149
+      },
+      "service_ms": {
+        "mean": 13.2675649427,
+        "p50": 13.455101,
+        "p95": 13.647377,
+        "p99": 13.675456,
+        "max": 13.695332
+      },
+      "wake_lateness_ms": {
+        "mean": 0.0590439402242,
+        "p50": 0.058849,
+        "p95": 0.061125,
+        "p99": 0.062431,
+        "max": 0.128733
+      },
+      "finish_lateness_ms": {
+        "mean": 13.3266088829,
+        "p50": 13.514698,
+        "p95": 13.705953,
+        "p99": 13.73344,
+        "max": 13.753396
+      },
+      "deadline_misses": 0,
+      "hardware_tx": 0,
+      "live_devices_opened": 0
+    },
+    "dense_node_events": {
+      "Gemm/CUDAExecutionProvider": 380,
+      "FusedMatMul/CUDAExecutionProvider": 240,
+      "MatMul/CUDAExecutionProvider": 510
+    },
+    "providers": {
+      "CUDAExecutionProvider": 5920,
+      "CPUExecutionProvider": 450
+    }
+  },
+  "fixed_25w_clock_trial": {
+    "settings": {
+      "power_mode": "25W",
+      "cpu_khz": 1344000,
+      "gpu_hz": 918000000,
+      "emc_hz": 3199000000,
+      "cpu_idle_states_enabled": false,
+      "thermal_control": "system default"
+    },
+    "continuous_replay": {
+      "profile": "supermimic_v5_10f",
+      "mode": "paced_recorded_states_no_hardware",
+      "frames": 15301,
+      "policy_hz": 50,
+      "threads": 2,
+      "cuda_graph": true,
+      "warmup_frames": 100,
+      "session_load_ms": 564.39818,
+      "loop_wall_ms": 306010.751623,
+      "ort_version": "1.23.2",
+      "inference_ms": {
+        "mean": 10.687369001,
+        "p50": 10.6863,
+        "p95": 10.719206,
+        "p99": 10.735403,
+        "max": 13.558853
+      },
+      "service_ms": {
+        "mean": 10.6925831498,
+        "p50": 10.691481,
+        "p95": 10.724412,
+        "p99": 10.740096,
+        "max": 13.564517
+      },
+      "wake_lateness_ms": {
+        "mean": 0.0596021248284,
+        "p50": 0.058441,
+        "p95": 0.060809,
+        "p99": 0.063621,
+        "max": 2.339092
+      },
+      "finish_lateness_ms": {
+        "mean": 10.7521852746,
+        "p50": 10.750182,
+        "p95": 10.783429,
+        "p99": 10.800748,
+        "max": 13.622337
+      },
+      "deadline_misses": 0,
+      "hardware_tx": 0,
+      "live_devices_opened": 0
+    },
+    "continuous_output_sha256": "db72badffb4af9db1e57aec3109c09e49fed5eac7dc39bf79e9d19c0bdc76bca",
+    "independent_prepare_runs": [
+      {
+        "repetition": 1,
+        "passed": true,
+        "continuous_replay": {
+          "profile": "supermimic_v5_10f",
+          "mode": "paced_recorded_states_no_hardware",
+          "frames": 15301,
+          "policy_hz": 50,
+          "threads": 2,
+          "cuda_graph": true,
+          "warmup_frames": 100,
+          "session_load_ms": 562.182368,
+          "loop_wall_ms": 306010.738655,
+          "ort_version": "1.23.2",
+          "inference_ms": {
+            "mean": 10.6849661238,
+            "p50": 10.681639,
+            "p95": 10.720021,
+            "p99": 10.727337,
+            "max": 11.472838
+          },
+          "service_ms": {
+            "mean": 10.6902971159,
+            "p50": 10.686841,
+            "p95": 10.725141,
+            "p99": 10.732988,
+            "max": 11.480903
+          },
+          "wake_lateness_ms": {
+            "mean": 0.0605437496896,
+            "p50": 0.058989,
+            "p95": 0.061982,
+            "p99": 0.078533,
+            "max": 6.789789
+          },
+          "finish_lateness_ms": {
+            "mean": 10.7508408656,
+            "p50": 10.745972,
+            "p95": 10.78477,
+            "p99": 10.795132,
+            "max": 17.545346
+          },
+          "deadline_misses": 0,
+          "hardware_tx": 0,
+          "live_devices_opened": 0
+        },
+        "continuous_output_sha256": "db72badffb4af9db1e57aec3109c09e49fed5eac7dc39bf79e9d19c0bdc76bca",
+        "continuous_matches_release": true,
+        "max_raw_action_delta": 3.337860107421875e-06,
+        "raw_action_mismatch_frames": 0,
+        "dense_node_events": {
+          "Gemm/CUDAExecutionProvider": 380,
+          "FusedMatMul/CUDAExecutionProvider": 240,
+          "MatMul/CUDAExecutionProvider": 510
+        },
+        "slowest_frame": {
+          "frame": 1299,
+          "inference_ms": 10.747492,
+          "service_ms": 10.755557,
+          "wake_lateness_ms": 6.789789,
+          "finish_lateness_ms": 17.545346
+        },
+        "frame_1800": {
+          "frame": 1800,
+          "inference_ms": 10.663731,
+          "service_ms": 10.667315,
+          "wake_lateness_ms": 0.061076,
+          "finish_lateness_ms": 10.728391
+        }
+      },
+      {
+        "repetition": 2,
+        "passed": true,
+        "continuous_replay": {
+          "profile": "supermimic_v5_10f",
+          "mode": "paced_recorded_states_no_hardware",
+          "frames": 15301,
+          "policy_hz": 50,
+          "threads": 2,
+          "cuda_graph": true,
+          "warmup_frames": 100,
+          "session_load_ms": 564.293598,
+          "loop_wall_ms": 306010.767983,
+          "ort_version": "1.23.2",
+          "inference_ms": {
+            "mean": 10.6751473218,
+            "p50": 10.672767,
+            "p95": 10.703502,
+            "p99": 10.718051,
+            "max": 13.085542
+          },
+          "service_ms": {
+            "mean": 10.6803401609,
+            "p50": 10.677877,
+            "p95": 10.708658,
+            "p99": 10.723341,
+            "max": 13.095624
+          },
+          "wake_lateness_ms": {
+            "mean": 0.0595708040651,
+            "p50": 0.059085,
+            "p95": 0.061319,
+            "p99": 0.067089,
+            "max": 1.616665
+          },
+          "finish_lateness_ms": {
+            "mean": 10.739910965,
+            "p50": 10.737066,
+            "p95": 10.768375,
+            "p99": 10.783979,
+            "max": 13.162942
+          },
+          "deadline_misses": 0,
+          "hardware_tx": 0,
+          "live_devices_opened": 0
+        },
+        "continuous_output_sha256": "db72badffb4af9db1e57aec3109c09e49fed5eac7dc39bf79e9d19c0bdc76bca",
+        "continuous_matches_release": true,
+        "max_raw_action_delta": 3.337860107421875e-06,
+        "raw_action_mismatch_frames": 0,
+        "dense_node_events": {
+          "Gemm/CUDAExecutionProvider": 380,
+          "FusedMatMul/CUDAExecutionProvider": 240,
+          "MatMul/CUDAExecutionProvider": 510
+        },
+        "slowest_frame": {
+          "frame": 326,
+          "inference_ms": 13.085542,
+          "service_ms": 13.095624,
+          "wake_lateness_ms": 0.067318,
+          "finish_lateness_ms": 13.162942
+        },
+        "frame_1800": {
+          "frame": 1800,
+          "inference_ms": 10.661139,
+          "service_ms": 10.665173,
+          "wake_lateness_ms": 0.060124,
+          "finish_lateness_ms": 10.725297
+        }
+      }
+    ]
+  },
+  "traced_dynamic_clocks": {
+    "original_wait_policy": {
+      "frames": 15301,
+      "matched_frames": 15193,
+      "p99_abs_host_api_to_application_difference_ms": 0.06741899999999923,
+      "deadline_misses": 173,
+      "matched_misses": 171,
+      "max_matched_gpu_ms": 13.155808,
+      "slowest_matched_frame": {
+        "frame": 5443,
+        "wake_ms": 0.061688,
+        "finish_ms": 26.357518,
+        "inference_ms": 26.289942,
+        "launch_entry_to_gpu_start_ms": 0.392608,
+        "gpu_graph_ms": 12.957536,
+        "gpu_end_to_host_return_ms": 12.92384,
+        "host_api_span_ms": 26.273984
+      }
+    },
+    "experimental_cpu_spin_wait": {
+      "frames": 15301,
+      "matched_frames": 15175,
+      "p99_abs_host_api_to_application_difference_ms": 0.018138999999999683,
+      "deadline_misses": 43,
+      "matched_misses": 43,
+      "max_matched_gpu_ms": 13.120832,
+      "slowest_matched_frame": {
+        "frame": 343,
+        "wake_ms": 10.883907,
+        "finish_ms": 24.40422,
+        "inference_ms": 13.514777,
+        "launch_entry_to_gpu_start_ms": 0.398208,
+        "gpu_graph_ms": 13.085664,
+        "gpu_end_to_host_return_ms": 0.008256,
+        "host_api_span_ms": 13.492128
+      }
+    }
+  },
+  "software": {
+    "jetpack": "6.2.3+b81",
+    "l4t": "36.5.2",
+    "kernel": "5.15.199-tegra",
+    "cuda_toolkit": "12.6.68",
+    "ort": "1.23.2",
+    "nsight_systems": "2024.5.4.34"
+  },
+  "restored_dynamic_clock_control": {
+    "passed": false,
+    "continuous_replay": {
+      "profile": "supermimic_v5_10f",
+      "mode": "paced_recorded_states_no_hardware",
+      "frames": 15301,
+      "policy_hz": 50,
+      "threads": 2,
+      "cuda_graph": true,
+      "warmup_frames": 100,
+      "session_load_ms": 595.099425,
+      "loop_wall_ms": 306013.407627,
+      "ort_version": "1.23.2",
+      "inference_ms": {
+        "mean": 13.355744566,
+        "p50": 13.336908,
+        "p95": 13.523656,
+        "p99": 13.546846,
+        "max": 14.718386
+      },
+      "service_ms": {
+        "mean": 13.3611406685,
+        "p50": 13.34229,
+        "p95": 13.528958,
+        "p99": 13.552312,
+        "max": 14.727122
+      },
+      "wake_lateness_ms": {
+        "mean": 0.059503728057,
+        "p50": 0.058318,
+        "p95": 0.060813,
+        "p99": 0.065054,
+        "max": 6.876114
+      },
+      "finish_lateness_ms": {
+        "mean": 13.4206443965,
+        "p50": 13.400902,
+        "p95": 13.588464,
+        "p99": 13.612123,
+        "max": 20.23222
+      },
+      "deadline_misses": 1,
+      "hardware_tx": 0,
+      "live_devices_opened": 0
+    },
+    "continuous_output_sha256": "db72badffb4af9db1e57aec3109c09e49fed5eac7dc39bf79e9d19c0bdc76bca",
+    "continuous_matches_release": true,
+    "max_raw_action_delta": 3.337860107421875e-06,
+    "missed_frames": [
+      {
+        "frame": 6197,
+        "inference_ms": 13.349835,
+        "service_ms": 13.356106,
+        "wake_lateness_ms": 6.876114,
+        "finish_lateness_ms": 20.23222
+      }
+    ]
+  }
+}

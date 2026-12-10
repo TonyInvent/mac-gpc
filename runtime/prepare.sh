@@ -2,7 +2,13 @@
 # Prepare an isolated native GPU actor and commission it against recorded feedback.
 set -euo pipefail
 package=$(cd "$(dirname "$0")" && pwd)
-(( $# == 0 )) || { echo "Usage: bash prepare.sh" >&2; exit 2; }
+work="$package/build/jetson-orin-nano"
+if [[ $# == 1 && $1 == --benchmark-only ]]; then
+  work="$package/build/jetson-orin-nano-benchmark"
+elif (( $# != 0 )); then
+  echo "Usage: bash prepare.sh [--benchmark-only]" >&2
+  exit 2
+fi
 [[ $(uname -sm) == "Linux aarch64" && $(hostname -s) == tony-jetson ]] || { echo "This build targets the lab Jetson Orin Nano (tony-jetson)." >&2; exit 2; }
 cd "$package"
 python=${SPRITE_PYTHON:-python3}
@@ -10,7 +16,6 @@ python=${SPRITE_PYTHON:-python3}
 export PYTHONPATH="$package/src"
 "$python" -m open_sprite_runtime.supermimic_run002 verify --bundle "$package/models/swing4-50/reference"
 sha256sum --check replay/SHA256SUMS
-work="$package/build/jetson-orin-nano"
 mkdir -p "$work/build"
 include=${SPRITE_ORT_INCLUDE:-/home/tony/open_sprite_runtime/build/policy_native_stage2/include}
 if [[ -z ${SPRITE_ORT_LIBRARY:-} ]]; then
@@ -44,6 +49,10 @@ ln -sfn "$lib" "$work/build/libonnxruntime.so.1"
 for name in libonnxruntime_providers_{cuda,shared}.so; do ln -sfn "$libdir/$name" "$work/build/$name"; done
 export LD_LIBRARY_PATH="$work/build:$LD_LIBRARY_PATH"
 "$python" "$package/tools/native_replay.py" "$package" "$work"
+if [[ ${1:-} == --benchmark-only ]]; then
+  echo "Offline benchmark evidence: $work/gpu-admission.json"
+  exit 0
+fi
 (cd "$work" && sha256sum build/sprite_can_shadow build/sprite_supermimic_protected_ipc \
   build/sprite_supermimic_replay build/libonnxruntime.so.1 build/libonnxruntime_providers_{cuda,shared}.so \
   build/sprite_icm45686 "$package/tools/"{run_supermimic_commissioning,action_tx_audit,openimu_interface}.py \

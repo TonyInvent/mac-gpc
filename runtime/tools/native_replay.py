@@ -1,5 +1,6 @@
 """Profile placement and measure the native CUDA actor on the pinned recorded feedback."""
 
+import hashlib
 import json
 import struct
 import subprocess
@@ -9,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
+from cpu_frequency_client import CpuFrequencyLease
 
 
 def main(runtime, work):
@@ -91,7 +93,46 @@ def main(runtime, work):
       and timing["deadline_misses"] == 0
       and timing["finish_lateness_ms"]["max"] < 20
     )
+    # Keep state and the sampler running across fixture boundaries as in a full session.
+    long_count = 15_301
+    header_bytes = 32 + 93 * 8
+    source = fixture.read_bytes()
+    header = bytearray(source[:header_bytes])
+    struct.pack_into("<I", header, 24, long_count)
+    full_cycles, tail = divmod(long_count, count)
+    states = source[header_bytes:]
+    if len(states) != count * 71 * 8:
+      raise ValueError("Invalid recorded feedback payload")
+    long_fixture = tmp / "continuous-input.bin"
+    long_fixture.write_bytes(header + states * full_cycles + states[: tail * 71 * 8])
+    long_output = tmp / "continuous.bin"
+    subprocess.run(
+      [*base, long_fixture, long_output, *flags, "--warmup", "100", "--benchmark"], check=True
+    )
+    long_timing = json.loads(Path(str(long_output) + ".timing.json").read_text())
+    Path(str(long_output) + ".timing.csv").replace(work / "continuous-gpu.timing.csv")
+    with long_output.open("rb") as output:
+      digest = hashlib.sha256()
+      for block in iter(lambda: output.read(1024 * 1024), b""):
+        digest.update(block)
+    # Byte-identical observations, raw actions, history and targets from the
+    # release CUDA FP32 actor on this pinned swing4-50 fixture and platform.
+    continuous_matches = (
+      digest.hexdigest() == "db72badffb4af9db1e57aec3109c09e49fed5eac7dc39bf79e9d19c0bdc76bca"
+    )
+    passed = (
+      passed
+      and timing["cuda_graph"]
+      and long_timing["cuda_graph"]
+      and continuous_matches
+      and long_timing["frames"] == long_count
+      and long_timing["deadline_misses"] == 0
+      and long_timing["finish_lateness_ms"]["max"] < 20
+    )
     report = dict(
+      continuous_replay=long_timing,
+      continuous_output_sha256=digest.hexdigest(),
+      continuous_matches_release=continuous_matches,
       passed=passed,
       max_raw_action_delta=delta,
       raw_action_mismatch_frames=int(mismatches.size),
@@ -108,4 +149,9 @@ def main(runtime, work):
 
 
 if __name__ == "__main__":
-  main(*map(Path, sys.argv[1:]))
+  lease = CpuFrequencyLease("/run/open-sprite-cpu-frequency/lease.sock")
+  try:
+    main(*map(Path, sys.argv[1:]))
+    lease.check()
+  finally:
+    lease.close()
