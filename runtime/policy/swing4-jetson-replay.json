@@ -151,5 +151,110 @@
       "CUDAExecutionProvider": 5920,
       "CPUExecutionProvider": 450
     }
+  },
+  "independent_rebuild": {
+    "continuous_replay": {
+      "profile": "supermimic_v5_10f",
+      "mode": "paced_recorded_states_no_hardware",
+      "frames": 15301,
+      "policy_hz": 50,
+      "threads": 2,
+      "cuda_graph": true,
+      "warmup_frames": 100,
+      "session_load_ms": 591.496047,
+      "loop_wall_ms": 306013.380278,
+      "ort_version": "1.23.2",
+      "inference_ms": {
+        "mean": 13.3702013369,
+        "p50": 13.3354,
+        "p95": 13.524468,
+        "p99": 13.6567,
+        "max": 22.979463
+      },
+      "service_ms": {
+        "mean": 13.3756038073,
+        "p50": 13.340853,
+        "p95": 13.530101,
+        "p99": 13.66221,
+        "max": 22.985255
+      },
+      "wake_lateness_ms": {
+        "mean": 0.0587499184367,
+        "p50": 0.058349,
+        "p95": 0.0606,
+        "p99": 0.061613,
+        "max": 3.04323
+      },
+      "finish_lateness_ms": {
+        "mean": 13.4343537258,
+        "p50": 13.399419,
+        "p95": 13.588939,
+        "p99": 13.722053,
+        "max": 23.042622
+      },
+      "deadline_misses": 1,
+      "hardware_tx": 0,
+      "live_devices_opened": 0
+    },
+    "continuous_output_sha256": "db72badffb4af9db1e57aec3109c09e49fed5eac7dc39bf79e9d19c0bdc76bca",
+    "continuous_matches_release": true,
+    "passed": false,
+    "max_raw_action_delta": 3.337860107421875e-06,
+    "raw_action_mismatch_frames": 0,
+    "first_raw_action_mismatch_frame": null,
+    "handoff_ticks": 50,
+    "max_handoff_target_error_rad": 9.71445146547012e-17,
+    "native_timing": {
+      "profile": "supermimic_v5_10f",
+      "mode": "paced_recorded_states_no_hardware",
+      "frames": 803,
+      "policy_hz": 50,
+      "threads": 2,
+      "cuda_graph": true,
+      "warmup_frames": 100,
+      "session_load_ms": 792.050731,
+      "loop_wall_ms": 16053.527372,
+      "ort_version": "1.23.2",
+      "inference_ms": {
+        "mean": 13.2622583275,
+        "p50": 13.449706,
+        "p95": 13.641938,
+        "p99": 13.670432,
+        "max": 13.690149
+      },
+      "service_ms": {
+        "mean": 13.2675649427,
+        "p50": 13.455101,
+        "p95": 13.647377,
+        "p99": 13.675456,
+        "max": 13.695332
+      },
+      "wake_lateness_ms": {
+        "mean": 0.0590439402242,
+        "p50": 0.058849,
+        "p95": 0.061125,
+        "p99": 0.062431,
+        "max": 0.128733
+      },
+      "finish_lateness_ms": {
+        "mean": 13.3266088829,
+        "p50": 13.514698,
+        "p95": 13.705953,
+        "p99": 13.73344,
+        "max": 13.753396
+      },
+      "deadline_misses": 0,
+      "hardware_tx": 0,
+      "live_devices_opened": 0
+    },
+    "dense_node_events": {
+      "Gemm/CUDAExecutionProvider": 380,
+      "FusedMatMul/CUDAExecutionProvider": 240,
+      "MatMul/CUDAExecutionProvider": 510
+    },
+    "providers": {
+      "CUDAExecutionProvider": 5920,
+      "CPUExecutionProvider": 450
+    }
   }
 }

@@ -59,14 +59,16 @@ The reference actions come from the released ONNX on the Mac CPU with ONNX Runti
 
 On December 10, 2026, Jetson 253 (Orin Nano, 25 W) ran the original swing4-50 FP32 ONNX policy with ORT CUDA 1.23.2 and TF32 disabled. CUDA Graph replays the inference kernels with fixed input and output buffers in CPU/GPU shared memory. The node-placement profile runs separately with graph capture disabled.
 
-| Continuous replay, 15,301 frames | Before | With CUDA Graph |
-| --- | ---: | ---: |
-| Inference p99 | 14.14 ms | 13.52 ms |
-| Maximum inference time | 22.78 ms | 14.83 ms |
-| Maximum time from scheduled wake to completed target | 22.84 ms | 14.90 ms |
-| Frames missing the 20 ms deadline | 2 | 0 |
+| Continuous replay, 15,301 frames | Before | Lab CUDA Graph run | Independent CUDA Graph rebuild |
+| --- | ---: | ---: | ---: |
+| Inference p99 | 14.14 ms | 13.52 ms | 13.66 ms |
+| Maximum inference time | 22.78 ms | 14.83 ms | 22.98 ms |
+| Maximum time from scheduled wake to completed target | 22.84 ms | 14.90 ms | 23.04 ms |
+| Frames missing the 20 ms deadline | 2 | 0 | 1 |
 
-To reproduce the optimized measurement, run `bash prepare.sh` using the ORT paths above. Both runs used the same recorded 803-frame input, repeated continuously at 50 Hz after 100 warmup frames, with two inference threads on CPUs 4 and 5 and their clock held at 1.344 GHz. Sampler and observation history carry across repeats. The longest frame finished 5.10 ms inside the deadline in the measured optimized run. This interval includes wake-up latency and local processing. Physical CAN transmission is measured separately.
+To reproduce the optimized measurement, run `bash prepare.sh` using the ORT paths above. All three runs used the same recorded 803-frame input, repeated continuously at 50 Hz after 100 warmup frames, with two inference threads on CPUs 4 and 5 and their clock held at 1.344 GHz. Sampler and observation history carry across repeats. The longest frame finished 5.10 ms inside the deadline in the first optimized run. This interval includes wake-up latency and local processing. Physical CAN transmission is measured separately.
+
+An independent build from the swing4-50 release with the CUDA Graph changes missed one deadline and failed admission. Frame 1800 (zero-based) woke 0.057 ms late and spent 22.979 ms in inference. The 803-frame check passed, and the full output digest matched in both optimized runs. The cause of the isolated inference spike remains unresolved.
 
 The 803-frame check found a maximum absolute raw-action error of 3.34 × 10⁻⁶ against the released ONNX reference. Across all 15,301 frames the serialized observations, raw actions, action histories and joint targets matched the baseline byte for byte. Preparation records the long run under `continuous_replay` in `gpu-admission.json` and keeps per-frame timings in `continuous-gpu.timing.csv`. [Recorded measurements and output digest](policy/swing4-jetson-replay.json)
 
