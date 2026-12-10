@@ -6,9 +6,9 @@ The training algorithms come from Super-GPC. The Mac backend follows MacMimic's 
 
 ## Test the OpenSprite joystick policy on Jetson Orin Nano
 
-The [OpenSprite runtime](runtime/README.md) builds directly from this repository. On the lab Jetson Orin Nano, enter `runtime/`, run `python3 fetch_models.py` to obtain the step-600 ONNX weights, and follow the CUDA replay and Xbox commissioning instructions. The policy has been validated in MuJoCo on the M4 Pro. **Jetson GPU timing and physical OpenSprite walking are still untested.** [Model release](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-step600-jetson-orin-nano-v2)
+The current lab candidate is **swing4-50**. It uses the OpenSprite CoLA policy at 50 Hz with a one-second handoff from the measured joint pose. At a 0.15 m/s command, median left and right steps in MuJoCo were 4.7 and 5.9 cm. The original standing gate passed on 31 of 32 held-out starts. This candidate awaits Jetson CUDA replay and physical testing. [Lab setup and Xbox instructions](runtime/README.md) · [Download the release](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-swing4-50-jetson-orin-nano) · [Watch the 44-second simulation](https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-swing4-50-jetson-orin-nano/opensprite-swing4-50-joystick.mp4)
 
-## OpenSprite joystick demo
+## Earlier OpenSprite joystick demo at iterations 600 and 639
 
 [![OpenSprite in MuJoCo following the same joystick commands at Stage 3 iterations 600 (left) and 639 (right)](docs/assets/opensprite-joystick-600-vs-639.webp)](docs/assets/opensprite-joystick-600-vs-639.mp4)
 

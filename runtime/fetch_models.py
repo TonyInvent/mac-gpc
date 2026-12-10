@@ -12,9 +12,9 @@ from pathlib import Path
 RUNTIME = Path(__file__).resolve().parent
 RELEASE_URL = (
   "https://github.com/TonyInvent/mac-gpc/releases/download/"
-  "opensprite-step600-jetson-orin-nano-v2/opensprite-step600-models.zip"
+  "opensprite-swing4-50-jetson-orin-nano/opensprite-swing4-50-models.zip"
 )
-ARCHIVE_SHA256 = "1bad251acf053a4e204a99669929bfd57abf0d86bdfb68184c2e0dddf5c2b311"
+ARCHIVE_SHA256 = "a1cd52b3faddb46adc18070f40be82bd712e067e95c43fea67d887e188a58eb3"
 
 
 def digest(path):
@@ -39,7 +39,7 @@ def main():
     row.split(maxsplit=1) for row in (RUNTIME / "policy/models.sha256").read_text().splitlines()
   ]
   base = RUNTIME / "models"
-  target = base / "step600"
+  target = base / "swing4-50"
   base.mkdir(exist_ok=True)
   with (base / ".install.lock").open("a") as lock:
     fcntl.flock(lock, fcntl.LOCK_EX)
@@ -54,7 +54,7 @@ def main():
           )
         if digest(archive) != ARCHIVE_SHA256:
           raise ValueError("Release archive SHA-256 mismatch")
-        extracted = stage / "step600"
+        extracted = stage / "swing4-50"
         with zipfile.ZipFile(archive) as bundle:
           for _, name in entries:
             dest = extracted / name

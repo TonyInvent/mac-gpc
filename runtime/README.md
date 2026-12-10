@@ -1,18 +1,24 @@
 # OpenSprite joystick on the Jetson Orin Nano
 
-This directory contains the native CUDA actor, CAN controller, ICM-45686 IMU reader, Xbox input handling, robot calibration and commissioning tools for the lab OpenSprite. The controller uses the Stage 3 step-600 CoLA policy at 50 Hz. **Hardware status: untested on the Jetson Orin Nano and the physical robot.** The Mac validation includes a 700-frame numerical comparison and a 73-second MuJoCo joystick rollout. [Parity measurements](policy/mac-validation.json) · [Xbox simulation](policy/xbox-simulation.json)
+**Use the swing4-50 release for the next lab trial.** This Stage 3 policy runs at 50 Hz and blends from the measured joint pose over its first 50 control ticks (1.0 s). In held-out MuJoCo trials, 31 of 32 starts passed the original 20-second standing gate. Seed 9005 finished with only 32 of the required 50 consecutive quiet ticks. All 32 remained upright. This candidate still needs GPU timing and powered validation on the Jetson Orin Nano and OpenSprite. [Simulation results](policy/swing4-validation.json) · [Simulation video](https://github.com/TonyInvent/mac-gpc/releases/download/opensprite-swing4-50-jetson-orin-nano/opensprite-swing4-50-joystick.mp4)
 
-## Start from a fresh checkout
+## Install the matched runtime and weights
 
-Run these commands on the lab Jetson Orin Nano. The runtime builds from this checkout. The release supplies two ONNX files. The top-level model drives the robot. The second belongs to MacMimic's sealed reference bundle and is used to verify the hardware contract and gains. [Step-600 model release](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-step600-jetson-orin-nano-v2)
+On the lab Jetson, use this tagged checkout in its own directory so that the runtime, replay reference, model and handoff match. Run the remaining commands from its `runtime/` directory. [Release assets](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-swing4-50-jetson-orin-nano)
 
 ```bash
-git clone https://github.com/TonyInvent/mac-gpc.git
-cd mac-gpc/runtime
+git clone --depth 1 --branch opensprite-swing4-50-jetson-orin-nano https://github.com/TonyInvent/mac-gpc.git mac-gpc-swing4-50
+cd mac-gpc-swing4-50/runtime
 python3 fetch_models.py
 ```
 
-From an existing checkout, enter `runtime/` and run the last command. The downloader checks the ZIP and each extracted file against pinned SHA-256 digests before installing under `models/step600/`. For an offline transfer, download the release asset `opensprite-step600-models.zip` on another machine and run `python3 fetch_models.py --archive /path/to/opensprite-step600-models.zip` on the lab machine. [Model hashes](policy/models.sha256) · [Model interface and joint order](policy/deployment.json)
+For offline installation, transfer the tagged checkout and the release asset `opensprite-swing4-50-models.zip`. In place of the last command, run:
+
+```bash
+python3 fetch_models.py --archive /path/to/opensprite-swing4-50-models.zip
+```
+
+The installer verifies the archive and each file. The walking policy is `models/swing4-50/policy.onnx`, SHA-256 `d21166b71b331bf52c3885e0f50bb7a5ca5070beafd8d9abdcdf655b772e658b`. The second ONNX belongs to the sealed MacMimic reference bundle for the calibrated hardware contract. Keep the extracted directory layout. [File hashes](policy/models.sha256) · [Joint order, gains and model interface](policy/deployment.json)
 
 ## Build and replay recorded feedback
 
@@ -46,7 +52,9 @@ export SPRITE_ORT_LIBRARY="$ort_src/build/Linux/Release/libonnxruntime.so.1.23.2
 bash prepare.sh
 ```
 
-Check that `passed` is true in `gpu-admission.json`. The short profile checks that matrix and attention operators ran on CUDA. The unprofiled pass compares 24,893 joint actions from 803 recorded frames, requires maximum absolute raw-action error at most 0.001 and allows zero missed 20 ms deadlines. The on-robot controller separately measures feedback-to-target time under CAN and IMU load.
+Check that `passed` is true in `gpu-admission.json`. The short profile checks that matrix and attention operators ran on CUDA. The unprofiled pass compares 24,893 joint actions from 803 recorded frames, requires maximum absolute raw-action error at most 0.001 and allows zero missed 20 ms deadlines and checks the measured-pose handoff against the expected joint targets (maximum error 1e-9 rad). The on-robot controller separately measures feedback-to-target time under CAN and IMU load.
+
+The reference actions come from the released ONNX on the Mac CPU with ONNX Runtime 1.23.2. A separate comparison with the training checkpoint found two frames out of 803 where the sampled motion tokens differed. The largest normalized action difference was 0.175. The Jetson check compares against the released ONNX reference across all 803 frames. If it fails, keep `gpu-admission.json` and the recorded output in the build directory for diagnosis and stop before powered testing.
 
 ## Qualify the build and test the Xbox controller
 
@@ -57,10 +65,14 @@ bash xbox.sh --qualify
 bash xbox.sh --check-cache
 ```
 
-After both checks pass, the onsite operator can run `bash xbox.sh` with fall support and the motor cutoff accessible. Enter `XBOX300` at the prompt. After stationary IMU calibration, 20 seconds of standing and `XBOX_WINDOW_OPEN`, center the sticks, release LT, then hold LT. The left stick controls planar velocity and the right stick controls yaw rate. Releasing LT ramps commanded velocity to zero. Release LB and RB once, then hold both for three seconds to request disable. Confirm all 31 drives report disabled. Reports are saved under `build/jetson-orin-nano/`.
+After both checks pass, the onsite operator can run `bash xbox.sh` with fall support and the motor cutoff accessible. Enter `XBOX300` at the prompt. After stationary IMU calibration, 20 seconds of standing and `XBOX_WINDOW_OPEN`, center the sticks, release LT, then hold LT. The left stick controls planar velocity and the right stick controls yaw rate. Releasing LT ramps commanded velocity to zero. Release LB and RB once, then hold both for three seconds to request disable. Confirm all 31 drives report disabled. For the first walk, use a small forward input, release LT to observe braking, then try a larger input if the operator judges the gait stable. LT release ramps down the command and can take up to four seconds from full forward speed. Use the hardware cutoff if immediate motor shutdown is needed.
+
+If the standing gate fails, end that trial and retain its evidence. Record the release tag, IMU backend, observed startup motion, and the `Evidence:` directory printed by the launcher under `build/jetson-orin-nano/trial-*/`. The powered phase writes `powered-operator.log` in that directory. Leave the gate enabled when comparing runs.
 
 ## Runtime source and policy contract
 
 The native control, feedback, protection, driver and commissioning sources and robot-specific calibration come from MacMimic revision `a8ca0bfb685df4071aaafe864da0915ca70b5b75`. This checkout includes the CoLA heading and history adapter, CUDA session, replay gate and model fingerprints directly in the runtime. The existing lab hostname, commissioning lock, KCAN identity and CPU-frequency checks still apply to the calibrated robot. [MacMimic at the imported revision](https://github.com/TonyInvent/MacMimic/tree/a8ca0bfb685df4071aaafe864da0915ca70b5b75) · [Runtime license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [ICM driver license](native/third_party/tdk_icm45686/LICENSE)
 
-The FP32 actor accepts `hardware_input[1,998]`: ten frames of proprioception, a four-value local steering command and four sampler uniforms. Its normalized `raw_action[1,31]` passes through the existing 100-tick startup blend, action affine, joint limits and impedance controller. The native actor and controller run in separate processes.
+The FP32 actor accepts `hardware_input[1,998]`: ten frames of proprioception, a four-value local steering command and four sampler uniforms. Its normalized `raw_action[1,31]` passes through the 50-tick measured-pose startup blend, action affine, joint limits and impedance controller. The native actor and controller run in separate processes.
+
+For historical reproduction, the earlier step-600 model and its matching runtime remain available from the [step-600 release](https://github.com/TonyInvent/mac-gpc/releases/tag/opensprite-step600-jetson-orin-nano-v2).

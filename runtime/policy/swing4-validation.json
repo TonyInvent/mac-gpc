@@ -1,0 +1,99 @@
+{
+  "selected_model": "models/swing4-50/policy.onnx",
+  "model_sha256": "d21166b71b331bf52c3885e0f50bb7a5ca5070beafd8d9abdcdf655b772e658b",
+  "simulator_handoff_ticks": 50,
+  "policy_hz": 50,
+  "gate": {
+    "duration_s": 20,
+    "final_quiet_ticks": 50,
+    "max_gyro_rad_s": 0.15,
+    "max_tilt_deg": 10
+  },
+  "hardware_qualified": false,
+  "qualified_in_sim": false,
+  "start_trials": 32,
+  "start_passes": 31,
+  "failed_start_seeds": [
+    9005
+  ],
+  "video_sha256": "4c13ebe59ce2db462be6e327eeffca318f0bc7da8572fa90c6e4763b0f865237",
+  "video_frames": 1100,
+  "video_seconds": 44,
+  "median_across_three_poses": [
+    {
+      "command_mps": 0.15,
+      "measured_mps": 0.12850710699736367,
+      "left_step_cm": 4.654938015450935,
+      "right_step_cm": 5.853172223670033,
+      "same_foot_stride_cm": 7.833718380701791,
+      "cadence_hz": 3.1
+    },
+    {
+      "command_mps": 0.25,
+      "measured_mps": 0.3019759271853842,
+      "left_step_cm": 10.200019263767016,
+      "right_step_cm": 9.903414038137159,
+      "same_foot_stride_cm": 17.396533022115644,
+      "cadence_hz": 3.3
+    },
+    {
+      "command_mps": 0.4,
+      "measured_mps": 0.5236397003406781,
+      "left_step_cm": 17.97798480911145,
+      "right_step_cm": 15.997567057555953,
+      "same_foot_stride_cm": 31.013092909814592,
+      "cadence_hz": 3.5
+    },
+    {
+      "command_mps": 0.55,
+      "measured_mps": 0.6371771186391145,
+      "left_step_cm": 16.690712647265677,
+      "right_step_cm": 22.896834596286595,
+      "same_foot_stride_cm": 36.839480975445994,
+      "cadence_hz": 3.7
+    },
+    {
+      "command_mps": 0.7,
+      "measured_mps": 0.6942089267036776,
+      "left_step_cm": 23.189202084644183,
+      "right_step_cm": 25.072366116570272,
+      "same_foot_stride_cm": 48.12258963893728,
+      "cadence_hz": 3.3
+    }
+  ],
+  "failed_turns": [
+    [
+      9007,
+      0.15
+    ]
+  ],
+  "failed_right_moves": [
+    [
+      9007,
+      0.15
+    ],
+    [
+      9017,
+      0.55
+    ]
+  ],
+  "failed_brakes": [],
+  "recorded_feedback_comparison": {
+    "host": "M4 Pro, CPUExecutionProvider",
+    "onnxruntime_version": "1.23.2",
+    "frames": 803,
+    "raw_actions": 24893,
+    "replay_actions_sha256": "18991631ca419049c9bce35224350da95399ea6f2147fe94758083599b98b028",
+    "comparison": "Native training checkpoint and released ONNX, evaluated on identical runtime-packed observations and sampler uniforms.",
+    "raw_action_tolerance": 0.001,
+    "frames_over_tolerance_zero_based": [
+      169,
+      276
+    ],
+    "max_absolute_raw_action_error": 0.17465281,
+    "max_absolute_error_other_frames": 2.861023e-06,
+    "max_absolute_error_at_mismatches_decoded_with_same_tokens": 8.344650268554688e-07,
+    "cause": "The first categorical draw was within 1.8e-7 of a cumulative-probability boundary in both frames. Native and ONNX selected adjacent first tokens.",
+    "jetson_cuda_replay": "pending"
+  }
+}

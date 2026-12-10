@@ -1,8 +1,8 @@
 {
-  "stage3_iteration": 600,
+  "stage3_iteration": 4,
   "stage2_iteration": 1000,
-  "stage3_sha256": "bdfab99b12bad555971a22fb365360cf43232bd21bf03256291cf9e568e63941",
-  "onnx_sha256": "4912050f74de141dc52d98886d658f7fccaa6c57d4556408adb6541537740f51",
+  "stage3_sha256": "8337501fbac7ea6d81340ebecfe21fac3376bdc3ec70a2d45802ad0924845f6e",
+  "onnx_sha256": "d21166b71b331bf52c3885e0f50bb7a5ca5070beafd8d9abdcdf655b772e658b",
   "input": {
     "name": "hardware_input",
     "shape": [
@@ -264,5 +264,15 @@
     0.15000000000000002,
     0.15000000000000002,
     0.15000000000000002
-  ]
+  ],
+  "token_selection": {
+    "idle": "greedy at each autoregressive token",
+    "idle_translation_mps": 0.0,
+    "idle_facing_tolerance_rad": 0.15,
+    "moving_or_turning": "temperature-1 categorical"
+  },
+  "deployment_handoff_mode": "smoothstep_from_pose_equivalent_action",
+  "deployment_handoff_steps": 50,
+  "deployment_handoff_seconds": 1.0,
+  "qualified_in_sim": false
 }

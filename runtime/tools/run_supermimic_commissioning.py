@@ -330,7 +330,10 @@ def prepare(args, out, contract):
     (out/"target.bin").write_bytes(struct.pack("<8sQ", b"SPMTGT01", joint_hash) + limits.tobytes())
     inputs = np.zeros((int(args.duration * 50) + 1, 71))
     inputs[:, 67] = -1
-    write_fixture(out/"input.bin", contract, inputs, 100 if file_sha256(contract.path)==MACMIMIC_CONTRACT_SHA else 75)
+    handoff_steps = 100 if file_sha256(contract.path) == MACMIMIC_CONTRACT_SHA else 75
+    if args.gpc_model:
+        handoff_steps = 50
+    write_fixture(out/"input.bin", contract, inputs, handoff_steps)
     return joint_hash
 
 
@@ -361,7 +364,7 @@ def run(args, out, mode):
         if not (macmimic and args.gamepad_control_device and not args.motion_package):
             raise ValueError("GPC requires the sealed MacMimic Xbox full-body profile")
         model = args.gpc_model.resolve()
-        if model.name != "policy.onnx" or file_sha256(model) != "4912050f74de141dc52d98886d658f7fccaa6c57d4556408adb6541537740f51":
+        if model.name != "policy.onnx" or file_sha256(model) != "d21166b71b331bf52c3885e0f50bb7a5ca5070beafd8d9abdcdf655b772e658b":
             raise ValueError("unexpected GPC policy identity")
     motion = "disco_point" if args.disco_point else "standing_groove"
     motion_flag = "--" + motion.replace("_", "-")

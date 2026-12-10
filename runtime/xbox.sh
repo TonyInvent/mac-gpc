@@ -37,7 +37,7 @@ unset SPRITE_INFERENCE_DIAGNOSTICS
 # CAN selects FIFO 50 on CPU 2. Only the two compute threads select RR 1.
 if [[ $(ulimit -r) != 50 ]]; then sudo prlimit --pid "$$" --rtprio=50:50; fi
 build/sprite_can_shadow --check-commissioning-scheduler 2
-cache="$PWD/qualification/$imu_backend"
+cache="$PWD/qualification/swing4-50/$imu_backend"
 mkdir -p "$cache"
 exec 9>qualification/operator.lock
 flock -n 9 || { echo "Another Xbox 300 session is active." >&2; exit 1; }
@@ -52,8 +52,8 @@ run_phase() {
   local phase=$1
   shift
   "$python" -u "$runtime"/tools/run_supermimic_commissioning.py \
-    --runtime-root "$runtime" --bundle "$runtime/models/step600/reference" \
-    --gpc-model "$runtime/models/step600/policy.onnx" --hardware "$hardware/hardware.json" \
+    --runtime-root "$runtime" --bundle "$runtime/models/swing4-50/reference" \
+    --gpc-model "$runtime/models/swing4-50/policy.onnx" --hardware "$hardware/hardware.json" \
     --joint-limits "$hardware/joint-limits.json" \
     --build "$PWD/build" --icm "$PWD/build/sprite_icm45686" \
     --imu-backend "$imu_backend" "${imu_options[@]}" \

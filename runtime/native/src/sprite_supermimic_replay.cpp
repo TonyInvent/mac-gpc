@@ -278,7 +278,8 @@ int main(int argc,char** argv) {
       std::signal(SIGPIPE,SIG_IGN);
     }
 #endif
-    if(macmimic_100k && core.steps!=100)throw std::runtime_error("MacMimic requires a 100-frame pose handoff");
+    if(gpc_cuda && core.steps!=50)throw std::runtime_error("OpenSprite Swing 4 requires a 50-frame pose handoff");
+    if(!gpc_cuda && macmimic_100k && core.steps!=100)throw std::runtime_error("MacMimic requires a 100-frame pose handoff");
     if(count==0 || count>16301 || core.steps>100000)throw std::runtime_error("fixture count/handoff out of bounds");
     read(in,core.defaults);read(in,core.offset);read(in,core.scale);
     for(int j=0;j<31;++j)if(!std::isfinite(core.defaults[j]) || !std::isfinite(core.offset[j]) ||

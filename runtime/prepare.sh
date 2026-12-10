@@ -8,7 +8,7 @@ cd "$package"
 python=${SPRITE_PYTHON:-python3}
 "$python" "$package/fetch_models.py"
 export PYTHONPATH="$package/src"
-"$python" -m open_sprite_runtime.supermimic_run002 verify --bundle "$package/models/step600/reference"
+"$python" -m open_sprite_runtime.supermimic_run002 verify --bundle "$package/models/swing4-50/reference"
 sha256sum --check replay/SHA256SUMS
 work="$package/build/jetson-orin-nano"
 mkdir -p "$work/build"
@@ -47,7 +47,7 @@ export LD_LIBRARY_PATH="$work/build:$LD_LIBRARY_PATH"
 (cd "$work" && sha256sum build/sprite_can_shadow build/sprite_supermimic_protected_ipc \
   build/sprite_supermimic_replay build/libonnxruntime.so.1 build/libonnxruntime_providers_{cuda,shared}.so \
   build/sprite_icm45686 "$package/tools/"{run_supermimic_commissioning,action_tx_audit,openimu_interface}.py \
-  "$package/models/step600/policy.onnx" "$package/xbox.sh" \
+  "$package/models/swing4-50/policy.onnx" "$package/xbox.sh" \
   "$work/gpu-admission.json" > trial.sha256.tmp && mv trial.sha256.tmp trial.sha256)
 echo "Offline GPU evidence: $work/gpu-admission.json"
 echo "For on-robot disabled qualification, use bash xbox.sh --qualify"
