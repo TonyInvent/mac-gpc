@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-10",
+  "hardware": "Jetson 253, Orin Nano",
+  "power_mode": "25W",
+  "release_base": "f3b4d8fb4828ea38a0bcaf626b2b69cc17ab1bfb",
+  "policy_sha256": "d21166b71b331bf52c3885e0f50bb7a5ca5070beafd8d9abdcdf655b772e658b",
+  "recorded_fixture_sha256": "588b57c08a44e777744bf7ac10d4038d5d537350f1c575325ace46be12d65bfc",
+  "before": {
+    "profile": "supermimic_v5_10f",
+    "mode": "paced_recorded_states_no_hardware",
+    "frames": 15301,
+    "policy_hz": 50,
+    "threads": 2,
+    "warmup_frames": 100,
+    "session_load_ms": 809.539042,
+    "loop_wall_ms": 306013.977307,
+    "ort_version": "1.23.2",
+    "inference_ms": {
+      "mean": 13.9264949701,
+      "p50": 13.926115,
+      "p95": 13.989524,
+      "p99": 14.136881,
+      "max": 22.775249
+    },
+    "service_ms": {
+      "mean": 13.9319869739,
+      "p50": 13.931498,
+      "p95": 13.994773,
+      "p99": 14.141889,
+      "max": 22.78232
+    },
+    "wake_lateness_ms": {
+      "mean": 0.0616348736684,
+      "p50": 0.060055,
+      "p95": 0.062693,
+      "p99": 0.064821,
+      "max": 6.70774
+    },
+    "finish_lateness_ms": {
+      "mean": 13.9936218475,
+      "p50": 13.991699,
+      "p95": 14.055093,
+      "p99": 14.205105,
+      "max": 22.842278
+    },
+    "deadline_misses": 2,
+    "hardware_tx": 0,
+    "live_devices_opened": 0
+  },
+  "after": {
+    "continuous_replay": {
+      "profile": "supermimic_v5_10f",
+      "mode": "paced_recorded_states_no_hardware",
+      "frames": 15301,
+      "policy_hz": 50,
+      "threads": 2,
+      "cuda_graph": true,
+      "warmup_frames": 100,
+      "session_load_ms": 598.271096,
+      "loop_wall_ms": 306013.407727,
+      "ort_version": "1.23.2",
+      "inference_ms": {
+        "mean": 13.3390505148,
+        "p50": 13.345867,
+        "p95": 13.375288,
+        "p99": 13.519285,
+        "max": 14.827731
+      },
+      "service_ms": {
+        "mean": 13.344446883,
+        "p50": 13.351291,
+        "p95": 13.380678,
+        "p99": 13.524596,
+        "max": 14.834259
+      },
+      "wake_lateness_ms": {
+        "mean": 0.0579548312529,
+        "p50": 0.057633,
+        "p95": 0.05983,
+        "p99": 0.060989,
+        "max": 0.818643
+      },
+      "finish_lateness_ms": {
+        "mean": 13.4024017143,
+        "p50": 13.409167,
+        "p95": 13.438705,
+        "p99": 13.582495,
+        "max": 14.900859
+      },
+      "deadline_misses": 0,
+      "hardware_tx": 0,
+      "live_devices_opened": 0
+    },
+    "continuous_output_sha256": "db72badffb4af9db1e57aec3109c09e49fed5eac7dc39bf79e9d19c0bdc76bca",
+    "continuous_matches_release": true,
+    "passed": true,
+    "max_raw_action_delta": 3.337860107421875e-06,
+    "raw_action_mismatch_frames": 0,
+    "first_raw_action_mismatch_frame": null,
+    "handoff_ticks": 50,
+    "max_handoff_target_error_rad": 9.71445146547012e-17,
+    "native_timing": {
+      "profile": "supermimic_v5_10f",
+      "mode": "paced_recorded_states_no_hardware",
+      "frames": 803,
+      "policy_hz": 50,
+      "threads": 2,
+      "cuda_graph": true,
+      "warmup_frames": 100,
+      "session_load_ms": 809.296833,
+      "loop_wall_ms": 16053.356771,
+      "ort_version": "1.23.2",
+      "inference_ms": {
+        "mean": 13.1077255517,
+        "p50": 13.306756,
+        "p95": 13.341318,
+        "p99": 13.448009,
+        "max": 13.530287
+      },
+      "service_ms": {
+        "mean": 13.112940858,
+        "p50": 13.312007,
+        "p95": 13.346278,
+        "p99": 13.451947,
+        "max": 13.535631
+      },
+      "wake_lateness_ms": {
+        "mean": 0.0574904470735,
+        "p50": 0.057396,
+        "p95": 0.059312,
+        "p99": 0.060592,
+        "max": 0.077078
+      },
+      "finish_lateness_ms": {
+        "mean": 13.1704313051,
+        "p50": 13.369455,
+        "p95": 13.403923,
+        "p99": 13.509556,
+        "max": 13.593806
+      },
+      "deadline_misses": 0,
+      "hardware_tx": 0,
+      "live_devices_opened": 0
+    },
+    "dense_node_events": {
+      "Gemm/CUDAExecutionProvider": 380,
+      "FusedMatMul/CUDAExecutionProvider": 240,
+      "MatMul/CUDAExecutionProvider": 510
+    },
+    "providers": {
+      "CUDAExecutionProvider": 5920,
+      "CPUExecutionProvider": 450
+    }
+  }
+}
