@@ -68,7 +68,7 @@ public:
     last_=now;
     if(ready_ && lb_ && rb_){
       if(!since_)since_=now;
-      if(now>=since_ && now-since_>=3000000000ULL)latched_=true;
+      if(now>=since_ && now-since_>=1000000000ULL)latched_=true;
     }else since_=0;
     return latched_;
   }
