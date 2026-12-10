@@ -11,9 +11,10 @@ from pathlib import Path
 
 import numpy as np
 from cpu_frequency_client import CpuFrequencyLease
+from jetson_clock_lease import JetsonClockLease
 
 
-def main(runtime, work):
+def main(runtime, work, clock_evidence=None):
   fixture = runtime / "replay/xbox803-input.bin"
   replay = work / "build/sprite_supermimic_replay"
   flags = [
@@ -143,15 +144,32 @@ def main(runtime, work):
       dense_node_events={f"{op}/{ep}": n for (op, ep), n in dense.items()},
       providers=dict(Counter(n["provider"] for n in nodes)),
     )
+    if clock_evidence is not None:
+      report["jetson_clocks"] = clock_evidence
     (work / "gpu-admission.json").write_text(json.dumps(report, indent=2) + "\n")
     if not passed:
       raise RuntimeError(f"Recorded GPU admission failed, inspect {work}/gpu-admission.json")
 
 
 if __name__ == "__main__":
-  lease = CpuFrequencyLease("/run/open-sprite-cpu-frequency/lease.sock")
+  runtime, work = map(Path, sys.argv[1:3])
+  fixed = sys.argv[3:] == ["--jetson-25w-clocks"]
+  if sys.argv[3:] and not fixed:
+    raise ValueError("Unexpected replay arguments")
+  if fixed:
+    clock_dir = Path(tempfile.mkdtemp(prefix="clock-session-", dir=work))
+    lease = JetsonClockLease(clock_dir)
+    print(f"Clock evidence: {clock_dir}", flush=True)
+  else:
+    lease = CpuFrequencyLease("/run/open-sprite-cpu-frequency/lease.sock")
   try:
-    main(*map(Path, sys.argv[1:]))
+    main(
+      runtime,
+      work,
+      {"profile": lease.acquired["profile"], "log": str(lease.log.relative_to(work))}
+      if fixed
+      else None,
+    )
     lease.check()
   finally:
     lease.close()

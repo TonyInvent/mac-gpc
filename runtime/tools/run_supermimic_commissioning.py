@@ -16,6 +16,7 @@ import threading
 import time
 
 from cpu_frequency_client import CpuFrequencyLease
+from jetson_clock_lease import JetsonClockLease, PROFILE as JETSON_CLOCK_PROFILE
 from openimu_interface import find_openimu
 
 import numpy as np
@@ -416,7 +417,10 @@ def run(args, out, mode):
             check(args.motion_package, actor_binary, out/("disco-native-replay.json" if args.disco_point else "groove-native-replay.json"), motion)
     if args.imu_backend == "canfd":
         fingerprints["openimu_interface.py"] = file_sha256(Path(__file__).with_name("openimu_interface.py"))
-    fingerprints['inference_cpu_frequency_khz'] = 1344000 if args.cpu_frequency_socket else 0
+    if args.jetson_25w_clocks:
+        fingerprints['jetson_clock_profile'] = JETSON_CLOCK_PROFILE
+        fingerprints['jetson_clock_lease.py'] = file_sha256(Path(__file__).with_name('jetson_clock_lease.py'))
+    fingerprints['inference_cpu_frequency_khz'] = 1344000 if args.cpu_frequency_socket or args.jetson_25w_clocks else 0
     if args.cpu_frequency_socket:
         for name in ('cpu_frequency_client.py','cpu_frequency_guard.py'):
             fingerprints[name] = file_sha256(Path(__file__).with_name(name))
@@ -434,6 +438,11 @@ def run(args, out, mode):
             if args.check_saved_evidence and directory is None:
                 continue
             prior = json.loads((directory/"commissioning.json").read_text())
+            if args.jetson_25w_clocks:
+                clocks = prior.get("cpu_frequency", {})
+                if (clocks.get("acquired", {}).get("profile") != JETSON_CLOCK_PROFILE or
+                    clocks.get("released", {}).get("status") != "restored"):
+                    raise ValueError(f"verified 25 W clock evidence required for {expected_mode}")
             if (not prior["passed"] or prior["mode"] != expected_mode or prior["duration_s"] != args.duration or
                 prior["fingerprints"] != fingerprints or prior["motor_enable_attempts"] != 0 or
                 prior.get("tracked_startup", False) != bool(args.tracked_startup) or
@@ -479,7 +488,7 @@ def run(args, out, mode):
     pipe_fds = set()
     relay = None
     cpu_lease = None
-    cpu_frequency = dict(requested_khz=1344000 if args.cpu_frequency_socket else None)
+    cpu_frequency = dict(requested_khz=1344000 if args.cpu_frequency_socket or args.jetson_25w_clocks else None)
     state_socket = out/"state.sock"
     def launch(name, command, **kwargs):
         with (out/(name+".log")).open("wb") as log:
@@ -492,10 +501,11 @@ def run(args, out, mode):
         pipe_fds.remove(fd)
 
     try:
-        if args.cpu_frequency_socket:
-            cpu_lease = CpuFrequencyLease(args.cpu_frequency_socket)
+        if args.cpu_frequency_socket or args.jetson_25w_clocks:
+            cpu_lease = (JetsonClockLease(out) if args.jetson_25w_clocks
+                         else CpuFrequencyLease(args.cpu_frequency_socket))
             cpu_frequency['acquired'] = cpu_lease.acquired
-            if cpu_lease.acquired.get('guard_sha256') != fingerprints['cpu_frequency_guard.py']:
+            if args.cpu_frequency_socket and cpu_lease.acquired.get('guard_sha256') != fingerprints['cpu_frequency_guard.py']:
                 raise RuntimeError('Installed CPU frequency service differs from reviewed source')
             (out/'cpu-frequency.json').write_text(json.dumps(cpu_frequency,indent=2)+'\n')
         can_status = actor_status = []
@@ -892,7 +902,10 @@ def main():
     parser.add_argument("--training-full-body", action="store_true")
     parser.add_argument("--direct-policy-start", action="store_true")
     parser.add_argument("--coherent-action-send", action="store_true")
-    parser.add_argument("--cpu-frequency-socket",type=Path,
+    clocks = parser.add_mutually_exclusive_group()
+    clocks.add_argument("--jetson-25w-clocks", action="store_true",
+                        help="Require the measured 25 W CPU, GPU and EMC clock profile")
+    clocks.add_argument("--cpu-frequency-socket",type=Path,
                         help="Require the CPU 4/5 1344 MHz lifetime lease; restore on actor shutdown")
     parser.add_argument("--gamepad-preview-device", type=Path,
                         help="Input-only command integration; powered mode is forbidden")

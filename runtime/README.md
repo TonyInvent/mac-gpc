@@ -29,7 +29,7 @@ dpkg-query -W 'libcudnn*' 'cuda-cudart*'
 find /home/tony /opt /usr/local -name libonnxruntime_providers_cuda.so -print 2>/dev/null
 ```
 
-From `runtime/`, point these paths at the actual GPU installation. The core library and the CUDA and shared provider libraries must be in the same directory. The first command sequence builds the native executables and runs file-only replay without opening robot devices.
+From `runtime/`, point these paths at the actual GPU installation. The core library and the CUDA and shared provider libraries must be in the same directory. On Jetson 253, select the 25 W power profile first. The standard preparation and Xbox launcher both use the same fixed clocks. The preparation builds the native executables and runs file-only replay. It may prompt for sudo in the operator terminal.
 
 ```bash
 export SPRITE_ORT_INCLUDE=/path/to/ort-1.23.2/include
@@ -51,7 +51,7 @@ export SPRITE_ORT_LIBRARY="$ort_src/build/Linux/Release/libonnxruntime.so.1.23.2
 bash prepare.sh
 ```
 
-Check that `passed` is true in `gpu-admission.json`. The short profile checks that matrix and attention operators ran on CUDA. The unprofiled pass compares 24,893 joint actions from 803 recorded frames, requires maximum absolute raw-action error at most 0.001 and allows zero missed 20 ms deadlines and checks the measured-pose handoff against the expected joint targets (maximum error 1e-9 rad). The on-robot controller separately measures feedback-to-target time under CAN and IMU load.
+Check that `passed` is true in `gpu-admission.json`. The `jetson_clocks` entry identifies the profile and the session log. The launcher verifies six CPUs at 1.344 GHz with the measured idle settings, GPU at 918 MHz, and EMC at 3.199 GHz with override active. A transient systemd service applies the NVIDIA clock tool and restores the previous settings after the final holder closes the session pipe. The raw before, active and restored settings are in `jetson-clocks.log`. A root-only recovery snapshot is retained under `/run/opensprite-clocks-*/clocks` until reboot. The short profile checks that matrix and attention operators ran on CUDA. The unprofiled pass compares 24,893 joint actions from 803 recorded frames, requires maximum absolute raw-action error at most 0.001 and allows zero missed 20 ms deadlines and checks the measured-pose handoff against the expected joint targets (maximum error 1e-9 rad). The on-robot controller separately measures feedback-to-target time under CAN and IMU load.
 
 The reference actions come from the released ONNX on the Mac CPU with ONNX Runtime 1.23.2. A separate comparison with the training checkpoint found two frames out of 803 where the sampled motion tokens differed. The largest normalized action difference was 0.175. The Jetson check compares against the released ONNX reference across all 803 frames. If it fails, keep `gpu-admission.json` and the recorded output in the build directory for diagnosis and stop before powered testing.
 
@@ -68,7 +68,7 @@ On December 10, 2026, Jetson 253 (Orin Nano, 25 W) ran the original swing4-50 FP
 | Maximum time from scheduled wake to completed target | 22.84 ms | 14.90 ms | 23.04 ms |
 | Frames missing the 20 ms deadline | 2 | 0 | 1 |
 
-To reproduce the optimized measurement, run `bash prepare.sh` using the ORT paths above. All three runs used the same recorded 803-frame input, repeated continuously at 50 Hz after 100 warmup frames, with two inference threads on CPUs 4 and 5 and their clock held at 1.344 GHz. Sampler and observation history carry across repeats. The longest frame finished 5.10 ms inside the deadline in the first optimized run. This interval includes wake-up latency and local processing. Physical CAN transmission is measured separately.
+To repeat the historical dynamic-clock measurement, run `bash prepare.sh --benchmark-only` using the ORT paths above with the board at its original clock settings. All three runs used the same recorded 803-frame input, repeated continuously at 50 Hz after 100 warmup frames, with two inference threads on CPUs 4 and 5 and their clock held at 1.344 GHz. Sampler and observation history carry across repeats. The longest frame finished 5.10 ms inside the deadline in the first optimized run. This interval includes wake-up latency and local processing. Physical CAN transmission is measured separately.
 
 An independent build from the swing4-50 release with the CUDA Graph changes missed one deadline and failed admission. Frame 1800 (zero-based) woke 0.057 ms late and spent 22.979 ms in inference. The 803-frame check passed, and the full output digest matched in both optimized runs. That frame had no device trace. With the same 25 W mode and fixed CPU, GPU and memory clocks, an initial comparison and two formal repetitions each completed all 15,301 frames within 20 ms. Their inference p99 values were 10.74, 10.73 and 10.72 ms. The slowest target across the three finished in 17.55 ms.
 
@@ -76,9 +76,11 @@ The 803-frame check found a maximum absolute raw-action error of 3.34 × 10⁻�
 
 In the onsite Xbox trial using the lab's first-active-frame handoff to joystick control, the operator reported that the robot could walk and preferred MacMimic's handling. This was a qualitative observation. The replay measures timing and output parity.
 
+On December 10, the operator walked the robot under Xbox control with the fixed 25 W clock profile and described the motion as aggressive. The lab checkout opened Xbox control on the first active frame and used a one-second LB+RB stop. The repository launcher uses a standing checkpoint and a three-second stop hold. The powered report for `trial-zuLNfS` recorded an Xbox operator disable request and `passed: false`. Feedback confirmed that all 31 drives were disabled at exit, and the clock service restored the previous settings.
+
 ## Qualify the build and test the Xbox controller
 
-Keep the checkout at the same path. With the robot supported, drives disabled and Xbox connected, run the disabled feedback trial and the injected deadline-fault check. Both commands below use OpenIMU CAN FD by default. For SPI, pass `--imu-backend spi` consistently in all phases.
+Keep the checkout at the same path. Actual disabled, injected-fault and powered phases each acquire the 25 W profile before IMU calibration and restore it on exit. The powered launcher accepts evidence from the same clock profile and build. After upgrading, run preparation and repeat qualification. A cache-only check reads the stored evidence without acquiring clocks. With the robot supported, drives disabled and Xbox connected, run the disabled feedback trial and the injected deadline-fault check. Both commands below use OpenIMU CAN FD by default. For SPI, pass `--imu-backend spi` consistently in all phases.
 
 ```bash
 bash xbox.sh --qualify

@@ -11,6 +11,10 @@ elif (( $# != 0 )); then
 fi
 [[ $(uname -sm) == "Linux aarch64" && $(hostname -s) == tony-jetson ]] || { echo "This build targets the lab Jetson Orin Nano (tony-jetson)." >&2; exit 2; }
 cd "$package"
+# The repeated benchmark already holds this lock on fd 9.
+lock=/home/tony/supermimic-run002-20261106/commissioning.lock
+if ! [[ /proc/self/fd/9 -ef $lock ]]; then exec 9<>"$lock"; fi
+flock -n 9 || { echo "Another commissioning or clock run is active." >&2; exit 1; }
 python=${SPRITE_PYTHON:-python3}
 "$python" "$package/fetch_models.py"
 export PYTHONPATH="$package/src"
@@ -48,14 +52,16 @@ cmake --build "$work/build" --parallel 2
 ln -sfn "$lib" "$work/build/libonnxruntime.so.1"
 for name in libonnxruntime_providers_{cuda,shared}.so; do ln -sfn "$libdir/$name" "$work/build/$name"; done
 export LD_LIBRARY_PATH="$work/build:$LD_LIBRARY_PATH"
-"$python" "$package/tools/native_replay.py" "$package" "$work"
 if [[ ${1:-} == --benchmark-only ]]; then
+  "$python" "$package/tools/native_replay.py" "$package" "$work"
   echo "Offline benchmark evidence: $work/gpu-admission.json"
   exit 0
 fi
+sudo -v
+"$python" "$package/tools/native_replay.py" "$package" "$work" --jetson-25w-clocks
 (cd "$work" && sha256sum build/sprite_can_shadow build/sprite_supermimic_protected_ipc \
   build/sprite_supermimic_replay build/libonnxruntime.so.1 build/libonnxruntime_providers_{cuda,shared}.so \
-  build/sprite_icm45686 "$package/tools/"{run_supermimic_commissioning,action_tx_audit,openimu_interface}.py \
+  build/sprite_icm45686 "$package/tools/"{run_supermimic_commissioning,action_tx_audit,openimu_interface,jetson_clock_lease}.py \
   "$package/models/swing4-50/policy.onnx" "$package/xbox.sh" \
   "$work/gpu-admission.json" > trial.sha256.tmp && mv trial.sha256.tmp trial.sha256)
 echo "Offline GPU evidence: $work/gpu-admission.json"
