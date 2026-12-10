@@ -72,7 +72,7 @@ bash prepare-25w.sh --repeat 2
 
 The helper takes the commissioning lock, saves the original configuration in a private root-owned directory, applies the NVIDIA clock settings and runs each `prepare.sh` as the caller. Each run starts fresh processes and retains its own report, including failed admission, under `build/jetson-orin-nano-benchmark/clock-run-*/run-*/`. The benchmark uses a separate build directory from robot commissioning. The output directory contains the before, active and restored clock settings. If restoration fails, the helper prints the saved configuration path for recovery. An uncatchable kill or loss of power can interrupt cleanup.
 
-On another robot, use the board's own supported power profile and replace the lab hostname, lock and CPU placement with the target system's equivalents. Match power, clocks and scheduler settings when measuring the live controller. The offline helper restores clocks before it returns, so a subsequent hardware trial has its own clock configuration and qualification.
+On another robot, use the board's own supported power profile and replace the lab hostname, lock and CPU placement with the target system's equivalents. Match power, clocks and scheduler settings when measuring the live controller. The offline helper restores clocks before it returns. The standard Jetson 253 Xbox launcher acquires the same fixed profile for each new disabled or powered session and verifies matching disabled qualification evidence.
 
 ## Close the loop on the hardware transport
 

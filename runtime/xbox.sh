@@ -51,6 +51,7 @@ new_output() {
 run_phase() {
   local phase=$1
   shift
+  if [[ $phase != check ]]; then sudo -v || return 1; fi
   "$python" -u "$runtime"/tools/run_supermimic_commissioning.py \
     --runtime-root "$runtime" --bundle "$runtime/models/swing4-50/reference" \
     --gpc-model "$runtime/models/swing4-50/policy.onnx" --hardware "$hardware/hardware.json" \
@@ -61,7 +62,7 @@ run_phase() {
     --tracked-startup "$hardware/reviewed-profile" \
     --training-full-body --direct-policy-start --coherent-action-send --sling-window \
     --operator-status "$output/$phase-operator.log" --gamepad-control-device /dev/input/js0 \
-    --cpu-frequency-socket /run/open-sprite-cpu-frequency/lease.sock "$@"
+    --jetson-25w-clocks "$@"
 }
 ensure_phase() {
   local phase=$1 evidence_flag=$2
