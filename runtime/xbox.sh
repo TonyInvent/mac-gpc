@@ -96,7 +96,7 @@ echo "Command limits: forward +0.70, reverse -0.50, lateral +/-0.50 m/s; yaw +/-
 echo "Full-gain standing for 20 seconds after IMU calibration, then a 300-second Xbox input window."
 echo "Keep fall protection, clear the travel area, and keep the motor power cutoff within reach."
 echo "After XBOX_WINDOW_OPEN, center sticks, release LT, then hold LT to move. Releasing LT brakes."
-echo "Release LB and RB once, then hold both continuously for 3 seconds to end the run and disable all 31 drives."
+echo "Release LB and RB once, then hold both continuously for 1 second to end the run and disable all 31 drives."
 read -r -p "With the robot supported, stationary and drives disabled, type XBOX300 to start: " ready
 [[ $ready == XBOX300 ]] || exit 2
 new_output

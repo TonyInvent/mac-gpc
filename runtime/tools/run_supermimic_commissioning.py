@@ -65,7 +65,7 @@ OPERATOR_MESSAGES.update({
     "GROOVE_READY": "Standing checkpoint passed. Starting the 12-second groove; retain sling support.",
     "DRY_GROOVE_READY": "Disabled validation: starting the 600-frame groove.",
     "GROOVE_END": "Choreography finished. Returning to zero-command standing before disable.",
-    "OPERATOR_DISABLE": "Xbox LB+RB held for three seconds. Disabling all drives; awaiting individual feedback.",
+    "OPERATOR_DISABLE": "Xbox LB+RB held for one second. Disabling all drives and awaiting individual feedback.",
     "XBOX_READY": "Body stability check passed. Slacken the sling only if self-supported; retain fall protection. The 300-second Xbox window opens next.",
     "DRY_XBOX_READY": "Disabled validation: 300-second Xbox window opens next. Keep sling support.",
     "XBOX_END": "Xbox commands have returned to zero. Control is ending; retain fall protection.",

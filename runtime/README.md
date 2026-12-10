@@ -76,7 +76,7 @@ The 803-frame check found a maximum absolute raw-action error of 3.34 × 10⁻�
 
 In the onsite Xbox trial using the lab's first-active-frame handoff to joystick control, the operator reported that the robot could walk and preferred MacMimic's handling. This was a qualitative observation. The replay measures timing and output parity.
 
-On December 10, the operator walked the robot under Xbox control with the fixed 25 W clock profile and described the motion as aggressive. The lab checkout opened Xbox control on the first active frame and used a one-second LB+RB stop. The repository launcher uses a standing checkpoint and a three-second stop hold. The powered report for `trial-zuLNfS` recorded an Xbox operator disable request and `passed: false`. Feedback confirmed that all 31 drives were disabled at exit, and the clock service restored the previous settings.
+On December 10, the operator walked the robot under Xbox control with the fixed 25 W clock profile and described the motion as aggressive. The lab checkout opened Xbox control on the first active frame and used a one-second LB+RB stop. The repository launcher opens joystick control after its standing checkpoint. The powered report for `trial-zuLNfS` recorded an Xbox operator disable request and `passed: false`. Feedback confirmed that all 31 drives were disabled at exit, and the clock service restored the previous settings.
 
 ## Qualify the build and test the Xbox controller
 
@@ -87,7 +87,7 @@ bash xbox.sh --qualify
 bash xbox.sh --check-cache
 ```
 
-After both checks pass, the onsite operator can run `bash xbox.sh` with fall support and the motor cutoff accessible. Enter `XBOX300` at the prompt. After stationary IMU calibration, 20 seconds of standing and `XBOX_WINDOW_OPEN`, center the sticks, release LT, then hold LT. The left stick controls planar velocity and the right stick controls yaw rate. Releasing LT ramps commanded velocity to zero. Release LB and RB once, then hold both for three seconds to request disable. Confirm all 31 drives report disabled. For the first walk, use a small forward input, release LT to observe braking, then try a larger input if the operator judges the gait stable. LT release ramps down the command and can take up to four seconds from full forward speed. Use the hardware cutoff if immediate motor shutdown is needed.
+After both checks pass, the onsite operator can run `bash xbox.sh` with fall support and the motor cutoff accessible. Enter `XBOX300` at the prompt. After stationary IMU calibration, 20 seconds of standing and `XBOX_WINDOW_OPEN`, center the sticks, release LT, then hold LT. The left stick controls planar velocity and the right stick controls yaw rate. Releasing LT ramps commanded velocity to zero. Release LB and RB once, then hold both continuously for one second to request disable. Confirm all 31 drives report disabled. For the first walk, use a small forward input, release LT to observe braking, then try a larger input if the operator judges the gait stable. LT release ramps down the command and can take up to four seconds from full forward speed. Use the hardware cutoff if immediate motor shutdown is needed.
 
 If the standing gate fails, end that trial and retain its evidence. Record the release tag, IMU backend, observed startup motion, and the `Evidence:` directory printed by the launcher under `build/jetson-orin-nano/trial-*/`. The powered phase writes `powered-operator.log` in that directory. Leave the gate enabled when comparing runs.
 
