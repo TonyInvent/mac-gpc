@@ -2,11 +2,42 @@
 
 A 50 Hz controller has 20 ms to turn a scheduled input into an output. A GPU policy with a 13 ms p99 can still miss that deadline. On our Orin Nano, the original swing4-50 FP32 actor missed two deadlines in 15,301 frames. One frame woke on time and spent 22.78 ms inside inference. Another woke 6.71 ms late and then spent 14.22 ms in inference. These failures call for different measurements. [Before and after replay data](../runtime/policy/swing4-jetson-replay.json)
 
+## Bring up a new policy on the GPU
+
+### 1. Establish an ORT CUDA reference
+
+Start with the exported ONNX model and ONNX Runtime's CUDA execution provider (ORT CUDA). Feed it the recorded feedback and commands with the same initial history and sampler seed as the reference run. Inspect an ORT node profile to see which provider executed the expensive operators. On 253, `Gemm`, `MatMul` and `FusedMatMul` ran on CUDA. Then turn profiling off and compare all 31 raw action values on every frame. On 253, open `build/jetson-orin-nano/gpu-admission.json` under `runtime/`. Look for matrix operators paired with `CUDAExecutionProvider` in `dense_node_events`, then check `max_raw_action_delta` and `first_raw_action_mismatch_frame`. These checks help isolate input packing, history and sampling errors before adding a second inference engine. Keep the fixture and reference outputs for the next model change. [Replay and parity checks](../runtime/tools/native_replay.py)
+
+### 2. Enable CUDA Graph in the same ORT runner
+
+CUDA Graph lets the CPU submit a captured sequence of GPU work with one graph launch per replay. On 253 the observation values change every 20 ms, while the shapes and CUDA addresses stay fixed. Allocate the input `[1, 998]` and output `[1, 31]` once, bind them with ORT I/O Binding, and copy each new observation into the bound input. Set the CUDA provider option `enable_cuda_graph=1` and complete warmup and capture before starting the control clock. Wait for the output to be ready before reading it or reusing the buffers. [ORT CUDA Graph requirements](https://onnxruntime.ai/docs/execution-providers/CUDA-ExecutionProvider.html#using-cuda-graphs-preview) · [Actor implementation](../runtime/native/src/sprite_supermimic_replay.cpp)
+
+To measure the benefit of capture, use the same runner and I/O Binding with `enable_cuda_graph=0` and `1`. Hold the model, precision, clocks, CPU placement, inputs, buffers and warmup count fixed. With profiling off, compare inference p99, maximum time from scheduled wake to target completion, and the number of frames that missed 20 ms. Compare the raw actions as well. The backend measurements below used capture on both sides.
+
+### 3. Measure what a TensorRT engine buys
+
+Each swing4-50 action takes four sampling rounds. In each round, `CumSum` accumulates 2,401 probabilities so the sampler can select a token. A separate Nsight Systems trace on 253 counted **one GPU kernel per prefix sum in ORT CUDA**. The original TensorRT 10.3 FP32 engine executed **2,400 small kernels per prefix sum**, or 9,600 per action. CUDA Graph reduced host submission overhead while preserving those kernels inside the graph.
+
+We replaced the four `CumSum` nodes with a dedicated FP32 CUDA plugin and rebuilt the engine. On the same 256 recorded frames after 40 warmup frames, mean inference took **21.95 ms** with the original TensorRT engine, **10.66 ms** with ORT CUDA and **9.18 ms** with the rebuilt engine. The measured gain over ORT was **1.48 ms per frame**. That is the gain to weigh against building the plugin, rebuilding the engine and checking action parity when the model or runtime changes. Rebuilding can also change nearby TensorRT tactics.
+
+A second comparison ran both backends consecutively in one 25 W clock session on Jetson 253. The CPU ran at 1.344 GHz, GPU at 918 MHz and EMC at 3.199 GHz. Each backend used FP32 with TF32 disabled, 100 warmup frames and CUDA Graph. The 803-frame sensor recording cycled continuously at 50 Hz for 15,301 timed frames, with action history and sampler state carried across cycles.
+
+| 15,301-frame offline replay | ORT CUDA 1.23.2 | TensorRT 10.3 + FP32 prefix-sum plugin |
+| --- | ---: | ---: |
+| Inference p99 | 10.701 ms | 9.273 ms |
+| Slowest full frame, scheduled wake to target completion | 12.546 ms | 9.601 ms |
+| Frames missing the 20 ms deadline | 0 | 0 |
+| Maximum absolute raw-action error vs. archived ORT replay | 0 | 1.94490 |
+
+**Check the first diverging action.** Over the first 803 frames the largest raw-action difference between backends was only 1.43 × 10⁻⁶. Over the long replay, 7,568 frames differed by more than 0.001 on at least one joint. The first was frame 2,736 (one-based). Both runs drew the same random numbers. Their packed inputs differed only in the ten-frame action history, by at most 7.15 × 10⁻⁷.
+
+Feeding the ORT history to **both** backends produced tokens `828, 42, 1133, 213` on both. Feeding the TensorRT history to both changed only the fourth token, to `214`. The fourth-round sampling threshold was 0.8698121905 throughout. The cumulative probability at token 213 was 0.8698123097 with the first history and 0.8698121309 with the second. Moving only the fourth random draw across that boundary reproduced the 0.082467 action jump. This explains how a small input difference became a discrete action difference on that frame. ORT CUDA remains the deployed backend. [Measured timings, model and engine hashes, and same-input comparison](../runtime/policy/swing4-jetson-backends.json)
+
 ## Build a repeatable comparison
 
 1. Record the actual policy inputs, including observation history, feedback, control commands and sampler inputs or RNG state. Pin the model, reference outputs, fixture, runtime, precision settings and policy rate. Preserve the startup handoff and carry state across the entire timed run. On this model the FP32 CUDA result can be checked against 803 frames × 31 actions from the released ONNX reference.
 2. Record the board, JetPack, CUDA and ORT versions, power mode, clock settings, CPU placement, warmup and competing workloads. Jetson 253 ran JetPack 6.2.3 (L4T 36.5.2), kernel 5.15.199-tegra and CUDA Toolkit 12.6.68. The replays used 25 W, ORT CUDA 1.23.2, TF32 disabled, 100 warmup frames and CPUs 4/5 at 1.344 GHz. A power mode specifies allowable clocks. Actual clocks under load are a separate measurement.
-3. Profile node placement once. The ORT profile for this model assigned Gemm, MatMul and FusedMatMul to the CUDA provider. Some shape operations ran on the CPU. Run the paced acceptance measurements with node profiling off. For CUDA Graph, bind stable input and output addresses, finish capture during warmup and verify the output on every recorded frame. Our continuous output digest covers observations, raw actions, action history and targets. Another model or robot needs its own reference. [Actor implementation](../runtime/native/src/sprite_supermimic_replay.cpp) · [Replay and parity checks](../runtime/tools/native_replay.py)
+3. Keep the placement profile separate from the paced run. Some shape operations ran on the CPU in the 253 placement profile. Save a continuous output digest covering observations, raw actions, action history and targets so the same backend can be checked across rebuilds.
 4. Pace the run against absolute deadlines at the real control rate. For every frame record scheduled wake, actual wake, inference start, inference return and target completion on one monotonic clock. Keep samples in memory and write them after the loop. Count individual deadline misses and inspect their rows. At 50 Hz the short 803-frame run covers 16 seconds. The continuous 15,301-frame run covers 306 seconds.
 
 From the prepared lab checkout, `cd runtime` and run `bash prepare.sh` with the GPU library paths specified in the runtime guide. The replay uses recorded files and runs without a controller or motor connection. Use the resulting per-frame CSV to find frames that reached or exceeded the 20 ms admission limit. The actor writes this file even when a completed run fails the timing check. [Jetson setup and reproduction](../runtime/README.md#build-and-replay-recorded-feedback)
